@@ -134,6 +134,18 @@ p { margin: 0 0 1em; }
   font-size: 1.05rem; border-radius: 999px; padding: .5rem 1.1rem; margin-bottom: 1.4rem; max-width: none;
 }
 .schnuppern { border-left: 6px solid var(--rot); align-self: start; }
+
+/* Hinweis-Band (z. B. conveniat27) */
+.band { background: var(--blau); color: #fff; border-top: 6px solid var(--rot); }
+.band h2 { color: #fff; }
+.band p { max-width: 44rem; }
+.band-inner { display: grid; gap: 1.2rem 2.5rem; align-items: center; grid-template-columns: 1fr; }
+.band-tag {
+  display: inline-block; background: #fff; color: var(--blau); font-weight: 700; font-size: .85rem;
+  border-radius: 999px; padding: .25rem .8rem; margin-bottom: .8rem;
+}
+@media (min-width: 900px) { .band-inner { grid-template-columns: 1fr auto; } .band .btn-row { flex-direction: column; } }
+[hidden] { display: none !important; }
 .hinweis { margin-bottom: 1.2rem; }
 
 /* ---------- Buttons ---------- */

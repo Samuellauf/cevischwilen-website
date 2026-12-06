@@ -53,6 +53,12 @@
     });
   }
 
+  /* ---- Befristete Hinweise: data-bis="JJJJ-MM-TT" blendet das Element nach diesem Tag aus ---- */
+  document.querySelectorAll("[data-bis]").forEach(function (el) {
+    var bis = new Date(el.dataset.bis + "T23:59:59");
+    if (!isNaN(bis) && new Date() > bis) el.remove();
+  });
+
   /* ---- Jahr in der Fusszeile ---- */
   var j = document.getElementById("jahr");
   if (j) j.textContent = new Date().getFullYear();
