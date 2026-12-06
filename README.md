@@ -10,7 +10,7 @@ Bewusst wartungsarm gehalten.
 | **Termine** | Google-Kalender «Cevi Daten für Teilnehmer/-innen» | laufend, die Website zeigt sie automatisch |
 | **Leiterteam** | `leiterteam.html` | wenn jemand kommt oder geht |
 | **Jahresbeitrag, Zeiten** | Suchen/Ersetzen über alle `.html`-Dateien | selten |
-| **conveniat27** | `conveniat.html` (Infoseite) und Hinweis-Band auf `index.html` | bis zum Lager im Sommer 2027 |
+| **conveniat27** | `conveniat.html` (Reiter im Menü, Infoseite, Anmeldelink), Band auf `index.html`, Hinweis auf `anmeldung.html` | bis zum Lager im Sommer 2027 |
 
 Alles andere (Jahreszahl in der Fusszeile, Kalenderansicht) aktualisiert sich selbst.
 Das conveniat27-Band auf der Startseite blendet sich nach dem 2. August 2027 automatisch aus

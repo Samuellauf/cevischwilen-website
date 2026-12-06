@@ -94,7 +94,7 @@ p { margin: 0 0 1em; }
 
 .site-nav ul { list-style: none; display: flex; gap: .2rem; margin: 0; padding: 0; align-items: center; }
 .site-nav a {
-  display: block; padding: .55rem .8rem; border-radius: 999px;
+  display: block; padding: .55rem .65rem; border-radius: 999px;
   text-decoration: none; color: var(--text); font-weight: 500; font-size: 1rem;
 }
 .site-nav a:hover { background: var(--flaeche); color: var(--blau); }
@@ -102,7 +102,7 @@ p { margin: 0 0 1em; }
 .site-nav a.nav-cta { background: var(--rot); color: #fff; margin-left: .3rem; }
 .site-nav a.nav-cta:hover { background: var(--rot-dunkel); color: #fff; }
 
-@media (max-width: 900px) {
+@media (max-width: 1040px) {
   .nav-toggle { display: block; }
   .site-nav {
     display: none; position: absolute; left: 0; right: 0; top: 100%;
