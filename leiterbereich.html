@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Leiterbereich | Cevi Schönholzerswilen-Wuppenau</title>
+<meta name="description" content="Interner Bereich für Leiterinnen und Leiter der Cevi Schönholzerswilen-Wuppenau.">
+<meta name="theme-color" content="#323394">
+<link rel="icon" type="image/png" href="bilder/favicon.png">
+<link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <img src="bilder/logo.svg" alt="" width="46" height="48">
+      <span>Cevi Schönholzerswilen-Wuppenau<small>Jungschar für Kinder und Jugendliche</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen oder schliessen"><span></span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Hauptnavigation">
+      <ul><li><a href="index.html">Home</a></li><li><a href="daten-und-orte.html">Termine</a></li><li><a href="programm.html">Programm</a></li><li><a href="leiterteam.html">Leiterteam</a></li><li><a href="conveniat.html">conveniat27</a></li><li><a href="kontakt.html">Kontakt</a></li><li><a class="nav-cta" href="anmeldung.html">Anmelden</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="inhalt">
+<section class="page-head"><div class="container"><h1>Leiterbereich</h1><p>Nur für Leiterinnen und Leiter. Hier meldest du dich von Programmen ab.</p></div></section>
+<section class="section">
+  <div class="container">
+    <noscript><p class="hinweis">Für den Leiterbereich muss JavaScript eingeschaltet sein.</p></noscript>
+    <div id="lb-meldung" class="lb-meldung" role="status" aria-live="polite" hidden></div>
+
+    <div id="lb-setup" class="card lb-schmal" hidden>
+      <h2>Noch nicht eingerichtet</h2>
+      <p>Der Leiterbereich ist noch nicht freigeschaltet. Die Abteilungsleitung richtet ihn gerade ein.</p>
+    </div>
+
+    <div id="lb-login" class="card lb-schmal" hidden>
+      <h2>Anmelden</h2>
+      <form id="lb-login-form">
+        <div><label for="lb-user">Benutzername</label><input id="lb-user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="vorname.nachname" required></div>
+        <div><label for="lb-pw">Passwort</label><input id="lb-pw" name="password" type="password" autocomplete="current-password" required></div>
+        <div><button class="btn btn-primary" type="submit">Anmelden</button></div>
+        <p class="form-note">Zugang nur für Leitende. Benutzername oder Passwort vergessen? Melde dich bei der Abteilungsleitung.</p>
+      </form>
+    </div>
+
+    <div id="lb-pw-card" class="card lb-schmal" hidden>
+      <h2 id="lb-pw-titel">Passwort ändern</h2>
+      <p id="lb-pw-text"></p>
+      <form id="lb-pw-form">
+        <div><label for="lb-pw-neu">Neues Passwort (mindestens 10 Zeichen)</label><input id="lb-pw-neu" type="password" autocomplete="new-password" minlength="10" required></div>
+        <div><label for="lb-pw-neu2">Neues Passwort wiederholen</label><input id="lb-pw-neu2" type="password" autocomplete="new-password" minlength="10" required></div>
+        <div class="btn-row"><button class="btn btn-primary" type="submit">Passwort speichern</button><button id="lb-pw-abbrechen" class="btn btn-outline" type="button" hidden>Abbrechen</button></div>
+        <p class="form-note">Tipp: Ein Satz aus mehreren Wörtern ist sicher und leicht zu merken. Kein Cevi-Name, kein Geburtsdatum.</p>
+      </form>
+    </div>
+
+    <div id="lb-app" hidden>
+      <div class="lb-leiste">
+        <div><p class="lb-hallo" id="lb-hallo"></p><p class="form-note" id="lb-rolle"></p></div>
+        <div class="btn-row">
+          <button id="lb-pw-aendern" class="btn btn-outline btn-klein" type="button">Passwort ändern</button>
+          <button id="lb-logout" class="btn btn-outline btn-klein" type="button">Abmelden</button>
+        </div>
+      </div>
+
+      <div id="lb-tabs" class="lb-tabs" hidden>
+        <button id="lb-tab-meine-btn" class="lb-tabbtn" type="button" aria-pressed="true">Meine Abmeldungen</button>
+        <button id="lb-tab-uebersicht-btn" class="lb-tabbtn" type="button" aria-pressed="false">Übersicht aller Abmeldungen</button>
+      </div>
+
+      <div id="lb-tab-meine">
+        <h2>Kommende Programme</h2>
+        <p class="lead">Kannst du an einem Programm nicht dabei sein? Melde dich hier ab und gib den Grund an. Die Abteilungsleitung und die Gruppenleitung sehen deine Abmeldung.</p>
+        <div id="lb-programme" class="lb-liste"></div>
+      </div>
+
+      <div id="lb-tab-uebersicht" hidden>
+        <h2>Wer ist abgemeldet?</h2>
+        <label class="lb-check"><input id="lb-vergangene" type="checkbox"> Vergangene Programme anzeigen (letzte 6 Monate)</label>
+        <div id="lb-uebersicht" class="lb-liste"></div>
+
+        <div class="card lb-neu">
+          <h3>Programm hinzufügen</h3>
+          <form id="lb-neu-form">
+            <div class="form-row">
+              <div><label for="lb-neu-datum">Datum</label><input id="lb-neu-datum" name="datum" type="date" required></div>
+              <div><label for="lb-neu-titel">Titel</label><input id="lb-neu-titel" name="titel" maxlength="120" placeholder="z. B. Alliprogramm" required></div>
+            </div>
+            <div><label for="lb-neu-text">Kurzbeschreibung (freiwillig)</label><input id="lb-neu-text" name="beschreibung" maxlength="500"></div>
+            <div><button class="btn btn-primary btn-klein" type="submit">Programm eintragen</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h2>Treffpunkt</h2>
+        <p>Begegnungsraum<br>Evangelische Kirche<br>8577 Schönholzerswilen</p>
+      </div>
+      <div>
+        <h2>Abteilungsleitung</h2>
+        <ul>
+          <li>Samuel Egli v/o Fumbo</li>
+          <li>Jeremy Haag v/o Drogon</li>
+          <li>Alex Hähni v/o Argo</li>
+        </ul>
+        <p><a class="mail" data-u="cevischwilen" data-d="gmail.com">cevischwilen(at)gmail.com</a></p>
+      </div>
+      <div>
+        <h2>Mitmachen</h2>
+        <ul>
+          <li><a href="anmeldung.html">Anmeldung</a></li>
+          <li><a href="https://chat.whatsapp.com/JTQDPzQR4R84HKKHf14DCH" rel="noopener">WhatsApp-Community</a></li>
+          <li><a href="daten-und-orte.html">Termine</a></li>
+          <li><a href="conveniat.html">conveniat27</a></li>
+          <li><a href="https://www.instagram.com/cevi_schwile/" rel="noopener">Instagram</a></li>
+        </ul>
+      </div>
+      <div>
+        <a class="cevi-logo" href="https://cevi.ch" rel="noopener"><img src="bilder/cevi-schweiz.png" alt="Cevi Schweiz" width="88" height="88"></a>
+        <h2>Weitere Webseiten</h2>
+        <ul>
+          <li><a href="https://cevi.ch" rel="noopener">cevi.ch</a></li>
+          <li><a href="https://ceviostschweiz.ch" rel="noopener">ceviostschweiz.ch</a></li>
+          <li><a href="https://kirche-schoenholzerswilen.ch" rel="noopener">kirche-schoenholzerswilen.ch</a></li>
+          <li><a href="https://conveniat27.ch" rel="noopener">conveniat27.ch</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="jahr">2026</span> Cevi Schönholzerswilen-Wuppenau</span>
+      <span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="leiterbereich.html" aria-current="page">Leiterbereich</a></span>
+    </div>
+  </div>
+</footer>
+<script src="js/main.js?v=7"></script>
+<script src="js/leiterbereich-config.js?v=1"></script>
+<script src="js/vendor/supabase.js?v=2.120.1"></script>
+<script src="js/leiterbereich.js?v=1"></script>
+</body>
+</html>

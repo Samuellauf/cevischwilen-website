@@ -1,0 +1,7 @@
+# Nie ins (öffentliche) Repository: Zugangsdaten, Leiterliste, Schlüssel
+supabase/leiter.csv
+supabase/zugangsdaten*.csv
+supabase/node_modules/
+.env
+.env.*
+node_modules/

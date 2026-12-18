@@ -275,3 +275,43 @@ textarea { min-height: 9rem; resize: vertical; }
   .site-header, .site-footer, .nav-toggle, .btn-row { display: none; }
   body { background: #fff; }
 }
+
+/* ---------- Leiterbereich ---------- */
+.lb-schmal { max-width: 460px; margin: 0 auto; }
+.lb-meldung {
+  max-width: 760px; margin: 0 auto 1.4rem; padding: .9rem 1.2rem; border-radius: 8px;
+  background: var(--flaeche); border-left: 5px solid var(--blau); font-weight: 500;
+}
+.lb-meldung.lb-fehler { border-left-color: var(--rot); background: #fbeaed; color: #6e0b1c; }
+.lb-meldung.lb-ok { border-left-color: #2e7d4f; background: #e9f5ee; color: #17402a; }
+.lb-leiste {
+  display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between;
+  padding-bottom: 1.2rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--linie);
+}
+.lb-hallo { font-size: 1.4rem; font-weight: 700; color: var(--blau); margin: 0; }
+.btn-klein { padding: .5rem 1.05rem; font-size: .95rem; }
+.lb-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.8rem; }
+.lb-tabbtn {
+  font: inherit; font-weight: 600; cursor: pointer; padding: .6rem 1.2rem; border-radius: 999px;
+  border: 2px solid var(--blau); background: #fff; color: var(--blau);
+}
+.lb-tabbtn[aria-pressed="true"] { background: var(--blau); color: #fff; }
+.lb-liste { display: grid; gap: 1rem; margin-top: 1.2rem; }
+.lb-prog { display: grid; gap: .8rem; justify-items: start; }
+.lb-prog-kopf { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: space-between; align-items: flex-start; width: 100%; }
+.lb-prog h3 { margin: 0; }
+.lb-datum { margin: 0 0 .15rem; color: var(--text-leise); font-weight: 600; font-size: .95rem; }
+.lb-prog .tag { margin: 0; }
+.lb-abgemeldet { border-left: 6px solid var(--rot); }
+.lb-tag-abm { background: #fbeaed; color: var(--rot-dunkel); }
+.lb-grund { margin: 0; overflow-wrap: anywhere; }
+.lb-abmeldeform { display: grid; gap: .8rem; width: 100%; max-width: 560px; }
+.lb-abmeldeform textarea { min-height: 5.5rem; }
+.lb-abm-liste { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: .6rem; }
+.lb-abm-liste li { background: var(--flaeche); border-radius: 10px; padding: .7rem 1rem; overflow-wrap: anywhere; }
+.lb-gruppe { color: var(--text-leise); }
+.lb-grund-zeile { display: block; margin-top: .15rem; }
+.lb-check { display: flex; gap: .6rem; align-items: center; font-weight: 500; margin: 0; }
+.lb-check input { width: auto; flex: none; transform: scale(1.2); }
+.lb-neu { margin-top: 2.2rem; max-width: 720px; }
+@media print { .lb-tabs, .lb-leiste .btn-row, .lb-neu, .lb-prog .btn-row { display: none; } }
