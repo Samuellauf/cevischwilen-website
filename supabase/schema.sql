@@ -20,12 +20,25 @@ create table if not exists public.profiles (
   rolle       text not null default 'leiter'
               check (rolle in ('leiter', 'gruppenleiter', 'al')),
   gruppe      text,
+  -- Kontaktdaten (Vorlage: Leiterliste). Jede Person pflegt ihre eigenen, AL und Gruppenleitung sehen alle.
+  email       text check (email is null or char_length(email) <= 120),
+  telefon     text check (telefon is null or char_length(telefon) <= 40),
+  handy       text check (handy is null or char_length(handy) <= 40),
+  strasse     text check (strasse is null or char_length(strasse) <= 100),
+  ort         text check (ort is null or char_length(ort) <= 100),
+  geburtsdatum date,
   pw_gesetzt  boolean not null default false,
   created_at  timestamptz not null default now()
 );
 
--- Bestehende Datenbanken: Nachname ist nicht mehr Pflicht
+-- Bestehende Datenbanken: Nachname ist nicht mehr Pflicht, Kontaktfelder nachrüsten
 alter table public.profiles alter column nachname drop not null;
+alter table public.profiles add column if not exists email text check (email is null or char_length(email) <= 120);
+alter table public.profiles add column if not exists telefon text check (telefon is null or char_length(telefon) <= 40);
+alter table public.profiles add column if not exists handy text check (handy is null or char_length(handy) <= 40);
+alter table public.profiles add column if not exists strasse text check (strasse is null or char_length(strasse) <= 100);
+alter table public.profiles add column if not exists ort text check (ort is null or char_length(ort) <= 100);
+alter table public.profiles add column if not exists geburtsdatum date;
 
 create table if not exists public.programme (
   id           uuid primary key default gen_random_uuid(),
@@ -106,6 +119,50 @@ begin
 end;
 $$;
 
+-- Eigene Daten ändern (nur die eigene Zeile, nur diese Felder). Benutzername, Rolle,
+-- Gruppe und Passwort-Status lassen sich damit nicht ändern. Leere Eingabe = Feld leeren.
+create or replace function public.profil_speichern(
+  p_vorname text, p_nachname text, p_cevi_name text, p_email text, p_telefon text,
+  p_handy text, p_strasse text, p_ort text, p_geburtsdatum date)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_vorname text := btrim(coalesce(p_vorname, ''));
+  v_email   text := nullif(btrim(coalesce(p_email, '')), '');
+begin
+  if char_length(v_vorname) < 2 or char_length(v_vorname) > 60 then
+    raise exception 'Bitte gib deinen Vornamen an.';
+  end if;
+  if char_length(btrim(coalesce(p_nachname, ''))) > 60 or char_length(btrim(coalesce(p_cevi_name, ''))) > 60 then
+    raise exception 'Name oder Ceviname ist zu lang.';
+  end if;
+  if v_email is not null and (char_length(v_email) > 120 or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$') then
+    raise exception 'Bitte gib eine gültige E-Mail-Adresse an.';
+  end if;
+  if char_length(btrim(coalesce(p_telefon, ''))) > 40 or char_length(btrim(coalesce(p_handy, ''))) > 40
+     or char_length(btrim(coalesce(p_strasse, ''))) > 100 or char_length(btrim(coalesce(p_ort, ''))) > 100 then
+    raise exception 'Eine Angabe ist zu lang.';
+  end if;
+  if p_geburtsdatum is not null
+     and (p_geburtsdatum < date '1930-01-01' or p_geburtsdatum > (now() at time zone 'Europe/Zurich')::date) then
+    raise exception 'Bitte gib ein gültiges Geburtsdatum an.';
+  end if;
+
+  update public.profiles set
+    vorname      = v_vorname,
+    nachname     = nullif(btrim(coalesce(p_nachname, '')), ''),
+    cevi_name    = nullif(btrim(coalesce(p_cevi_name, '')), ''),
+    email        = v_email,
+    telefon      = nullif(btrim(coalesce(p_telefon, '')), ''),
+    handy        = nullif(btrim(coalesce(p_handy, '')), ''),
+    strasse      = nullif(btrim(coalesce(p_strasse, '')), ''),
+    ort          = nullif(btrim(coalesce(p_ort, '')), ''),
+    geburtsdatum = p_geburtsdatum
+  where id = (select auth.uid());
+end;
+$$;
+
 -- Heutiges Datum in der Schweiz (Abmelden ist bis und mit Programmtag möglich)
 create or replace function public.heute_ch()
 returns date
@@ -126,12 +183,14 @@ revoke all on function public.heute_ch()          from public, anon;
 revoke all on function public.gruppe_waehlen(text) from public, anon;
 revoke all on function public.darf_programm_sehen(text) from public, anon;
 revoke all on function public.passwort_gesetzt()  from public, anon;
+revoke all on function public.profil_speichern(text, text, text, text, text, text, text, text, date) from public, anon;
 grant execute on function public.ist_leiter()       to authenticated;
 grant execute on function public.ist_fuehrung()     to authenticated;
 grant execute on function public.heute_ch()         to authenticated;
 grant execute on function public.gruppe_waehlen(text) to authenticated;
 grant execute on function public.darf_programm_sehen(text) to authenticated;
 grant execute on function public.passwort_gesetzt() to authenticated;
+grant execute on function public.profil_speichern(text, text, text, text, text, text, text, text, date) to authenticated;
 
 -- ---------- Zugriffsregeln (RLS) ------------------------------------------
 

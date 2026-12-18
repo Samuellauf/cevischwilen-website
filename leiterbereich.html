@@ -10,7 +10,8 @@
 <meta name="description" content="Interner Bereich für Leiterinnen und Leiter der Cevi Schönholzerswilen-Wuppenau.">
 <meta name="theme-color" content="#323394">
 <link rel="icon" type="image/png" href="bilder/favicon.png">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=12">
+<script src="js/theme.js?v=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -28,7 +29,7 @@
 </header>
 
 <main id="inhalt">
-<section class="page-head"><div class="container"><h1>Leiterbereich</h1><p>Nur für Leiterinnen und Leiter. Hier meldest du dich von Programmen ab.</p></div></section>
+<section class="page-head"><div class="container"><h1>Leiterbereich</h1><p>Nur für Leiterinnen und Leiter. Hier meldest du dich von Programmen ab und pflegst deine Daten.</p></div></section>
 <section class="section">
   <div class="container">
     <noscript><p class="hinweis">Für den Leiterbereich muss JavaScript eingeschaltet sein.</p></noscript>
@@ -64,22 +65,49 @@
       <div class="lb-leiste">
         <div><p class="lb-hallo" id="lb-hallo"></p><p class="form-note" id="lb-rolle"></p></div>
         <div class="btn-row">
-          <button id="lb-pw-aendern" class="btn btn-outline btn-klein" type="button">Passwort ändern</button>
           <button id="lb-logout" class="btn btn-outline btn-klein" type="button">Abmelden</button>
         </div>
       </div>
 
-      <div id="lb-tabs" class="lb-tabs" hidden>
+      <div id="lb-tabs" class="lb-tabs">
         <button id="lb-tab-meine-btn" class="lb-tabbtn" type="button" aria-pressed="true">Meine Abmeldungen</button>
-        <button id="lb-tab-uebersicht-btn" class="lb-tabbtn" type="button" aria-pressed="false">Übersicht aller Abmeldungen</button>
+        <button id="lb-tab-einstellungen-btn" class="lb-tabbtn" type="button" aria-pressed="false">Einstellungen</button>
+        <button id="lb-tab-uebersicht-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Übersicht aller Abmeldungen</button>
+        <button id="lb-tab-liste-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Leiterliste</button>
       </div>
 
       <div id="lb-tab-meine">
-        <div class="card lb-gruppenwahl">
+        <div id="lb-gruppe-erst" class="card lb-gruppenwahl" hidden>
+          <h3>Wähle deine Nachmittagsgruppe</h3>
+          <form id="lb-gruppe-erst-form">
+            <div><label for="lb-gruppe-erst-wahl">In welcher Gruppe bist du am Samstagnachmittag?</label>
+              <select id="lb-gruppe-erst-wahl" name="gruppe">
+                <option value="">Bitte wählen …</option>
+                <option value="Füürlibuebe">Füürlibuebe</option>
+                <option value="Bad Boys">Bad Boys</option>
+                <option value="Mädchen (Die Wilden 7)">Mädchen (Die Wilden 7)</option>
+                <option value="Fröschli">Fröschli</option>
+              </select></div>
+            <p class="form-note">Deine Wahl wird sofort gespeichert. Danach siehst du auch die Vorbereitungshöcks deiner Gruppe. Ändern kannst du sie später unter «Einstellungen».</p>
+          </form>
+        </div>
+        <h2>Kommende Programme</h2>
+        <p class="lead">Kannst du an einem Programm nicht dabei sein? Melde dich hier ab und gib den Grund an. Die Abteilungsleitung und die Gruppenleitung sehen deine Abmeldung.</p>
+        <div id="lb-programme" class="lb-liste"></div>
+      </div>
+
+      <div id="lb-tab-einstellungen" hidden>
+        <h2>Einstellungen</h2>
+
+        <div class="card lb-einst">
           <h3>Meine Nachmittagsgruppe</h3>
+          <div id="lb-gruppe-anzeige" class="btn-row" hidden>
+            <p class="lb-gruppe-text">Deine Gruppe: <strong id="lb-gruppe-text"></strong></p>
+            <button id="lb-gruppe-aendern" class="btn btn-outline btn-klein" type="button">Gruppe ändern</button>
+          </div>
           <form id="lb-gruppe-form">
             <div class="form-row">
-              <div><label for="lb-gruppe-wahl">In welcher Gruppe bist du am Samstagnachmittag?</label>
+              <div><label for="lb-gruppe-wahl">Gruppe</label>
                 <select id="lb-gruppe-wahl" name="gruppe">
                   <option value="">Keine / noch nicht gewählt</option>
                   <option value="Füürlibuebe">Füürlibuebe</option>
@@ -89,12 +117,53 @@
                 </select></div>
               <div><button class="btn btn-primary btn-klein" type="submit">Gruppe speichern</button></div>
             </div>
-            <p class="form-note">Danach siehst du auch die Vorbereitungshöcks deiner Gruppe.</p>
+            <p class="form-note">Du siehst die Programme und Vorbereitungshöcks deiner Gruppe.</p>
           </form>
         </div>
-        <h2>Kommende Programme</h2>
-        <p class="lead">Kannst du an einem Programm nicht dabei sein? Melde dich hier ab und gib den Grund an. Die Abteilungsleitung und die Gruppenleitung sehen deine Abmeldung.</p>
-        <div id="lb-programme" class="lb-liste"></div>
+
+        <div class="card lb-einst">
+          <h3>Meine Daten</h3>
+          <p class="form-note">Diese Angaben sehen nur du, die Abteilungsleitung und die Gruppenleitung. Bitte halte sie aktuell.</p>
+          <form id="lb-daten-form">
+            <div class="form-row">
+              <div><label for="lb-d-vorname">Vorname</label><input id="lb-d-vorname" name="vorname" maxlength="60" autocomplete="given-name" required></div>
+              <div><label for="lb-d-nachname">Nachname</label><input id="lb-d-nachname" name="nachname" maxlength="60" autocomplete="family-name"></div>
+            </div>
+            <div class="form-row">
+              <div><label for="lb-d-ceviname">Ceviname</label><input id="lb-d-ceviname" name="cevi_name" maxlength="60"></div>
+              <div><label for="lb-d-geburtsdatum">Geburtsdatum</label><input id="lb-d-geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday"></div>
+            </div>
+            <div class="form-row">
+              <div><label for="lb-d-email">E-Mail</label><input id="lb-d-email" name="email" type="email" maxlength="120" autocomplete="email"></div>
+              <div><label for="lb-d-handy">Handy</label><input id="lb-d-handy" name="handy" type="tel" maxlength="40" autocomplete="tel"></div>
+            </div>
+            <div class="form-row">
+              <div><label for="lb-d-telefon">Telefon (Festnetz, freiwillig)</label><input id="lb-d-telefon" name="telefon" type="tel" maxlength="40"></div>
+              <div><label for="lb-d-strasse">Strasse und Nummer</label><input id="lb-d-strasse" name="strasse" maxlength="100" autocomplete="street-address"></div>
+            </div>
+            <div><label for="lb-d-ort">PLZ und Ort</label><input id="lb-d-ort" name="ort" maxlength="100" autocomplete="postal-code"></div>
+            <div><button class="btn btn-primary btn-klein" type="submit">Daten speichern</button></div>
+            <p class="form-note">Dein Benutzername bleibt gleich, auch wenn du deinen Namen oder Cevinamen änderst.</p>
+          </form>
+        </div>
+
+        <div class="card lb-einst">
+          <h3>Passwort</h3>
+          <p class="form-note">Wähle ein neues Passwort, das nur du kennst.</p>
+          <div><button id="lb-pw-aendern" class="btn btn-outline btn-klein" type="button">Passwort ändern</button></div>
+        </div>
+      </div>
+
+      <div id="lb-tab-liste" hidden>
+        <h2>Leiterliste</h2>
+        <p class="lead">Alle Leitenden mit ihren Angaben. Nur für die Abteilungs- und Gruppenleitung sichtbar. Geh sorgfältig damit um: Viele Leitende sind noch nicht volljährig.</p>
+        <div class="btn-row"><button id="lb-liste-export" class="btn btn-primary btn-klein" type="button">Als Excel-Datei herunterladen (CSV)</button></div>
+        <div class="lb-tabelle-wrap" tabindex="0" role="region" aria-label="Leiterliste">
+          <table class="lb-tabelle" id="lb-liste-tabelle">
+            <thead><tr><th scope="col">Ceviname</th><th scope="col">Name</th><th scope="col">Gruppe</th><th scope="col">Handy</th><th scope="col">E-Mail</th><th scope="col">Adresse</th><th scope="col">Geburtsdatum</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="lb-tab-uebersicht" hidden>
@@ -174,6 +243,6 @@
 <script src="js/main.js?v=7"></script>
 <script src="js/leiterbereich-config.js?v=1"></script>
 <script src="js/vendor/supabase.js?v=2.120.1"></script>
-<script src="js/leiterbereich.js?v=3"></script>
+<script src="js/leiterbereich.js?v=5"></script>
 </body>
 </html>
