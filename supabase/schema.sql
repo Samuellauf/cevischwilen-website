@@ -267,6 +267,240 @@ create policy abmeldungen_loeschen on public.abmeldungen for delete to authentic
                 where p.id = programm_id and p.datum >= (select public.heute_ch()))
   );
 
+-- ---------- Anwesenheit ---------------------------------------------------
+-- Pro Programm kreuzen Leitende an, wer da war. Die AL sieht, wer wie oft ohne Abmeldung
+-- gefehlt hat. Die Tabellen sind für die Webseite gesperrt; alles läuft über die Funktionen unten.
+
+create table if not exists public.anwesenheit (
+  programm_id uuid not null references public.programme (id) on delete cascade,
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  angekreuzt_von uuid references auth.users (id) on delete set null,
+  angekreuzt_am  timestamptz not null default now(),
+  primary key (programm_id, user_id)
+);
+
+-- Eine Liste zählt in der Auswertung erst, wenn sie «abgeschlossen» wurde.
+create table if not exists public.anwesenheit_erfasst (
+  programm_id uuid primary key references public.programme (id) on delete cascade,
+  erfasst_von uuid references auth.users (id) on delete set null,
+  erfasst_am  timestamptz not null default now()
+);
+
+alter table public.anwesenheit        enable row level security;
+alter table public.anwesenheit_erfasst enable row level security;
+revoke all on public.anwesenheit, public.anwesenheit_erfasst from anon, authenticated;
+
+create or replace function public.ist_al()
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.profiles where id = (select auth.uid()) and rolle = 'al');
+$$;
+
+-- Wer wird bei einem Programm erwartet? (nur intern, für die Funktionen unten)
+--   ohne Einschränkung: alle Leitenden; «al»: nur die AL; sonst: die Leitenden dieser Gruppe.
+-- Wer erst nach dem Programmtag ein Konto bekam, wird nicht erwartet.
+create or replace function public.profil_erwartet(p_user uuid, p_sichtbar text, p_datum date)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = p_user
+      and (p.created_at at time zone 'Europe/Zurich')::date <= p_datum
+      and (
+        p_sichtbar is null
+        or (p_sichtbar = 'al' and p.rolle = 'al')
+        or (p_sichtbar <> 'al' and p.gruppe = p_sichtbar)
+      )
+  );
+$$;
+
+-- Prüft Rechte und Datum, gibt Sichtbarkeit und Datum des Programms zurück.
+-- Ankreuzen: nur für Programme, die man sehen darf, nicht in der Zukunft,
+-- und (ausser die AL) höchstens 14 Tage rückwirkend.
+create or replace function public.anwesenheit_pruefen(p_programm uuid, p_aendern boolean)
+returns table (sichtbar text, datum date)
+language plpgsql stable security definer set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_sichtbar text; v_datum date;
+begin
+  select pr.sichtbar_fuer, pr.datum into v_sichtbar, v_datum from public.programme pr where pr.id = p_programm;
+  if not found or not (select public.ist_leiter()) or not (select public.darf_programm_sehen(v_sichtbar)) then
+    raise exception 'Dieses Programm gibt es nicht.';
+  end if;
+  if p_aendern then
+    if v_datum > (select public.heute_ch()) then
+      raise exception 'Die Anwesenheit kann erst am Programmtag erfasst werden.';
+    end if;
+    if v_datum < (select public.heute_ch()) - 14 and not (select public.ist_al()) then
+      raise exception 'Dieses Programm liegt zu lange zurück. Melde dich bei der AL.';
+    end if;
+  end if;
+  return query select v_sichtbar, v_datum;
+end;
+$$;
+
+-- Liste der Erwarteten für ein Programm (Namen sehen alle Leitenden, Abmeldegründe nur die Führung)
+create or replace function public.anwesenheit_liste(p_programm uuid)
+returns table (user_id uuid, vorname text, cevi_name text, gruppe text, abgemeldet boolean, grund text, anwesend boolean)
+language plpgsql stable security definer set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_sichtbar text; v_datum date;
+begin
+  select a.sichtbar, a.datum into v_sichtbar, v_datum from public.anwesenheit_pruefen(p_programm, false) a;
+  return query
+    select p.id, p.vorname, p.cevi_name, p.gruppe,
+           exists (select 1 from public.abmeldungen ab where ab.programm_id = p_programm and ab.user_id = p.id),
+           case when (select public.ist_fuehrung())
+                then (select ab.grund from public.abmeldungen ab where ab.programm_id = p_programm and ab.user_id = p.id) end,
+           exists (select 1 from public.anwesenheit w where w.programm_id = p_programm and w.user_id = p.id)
+    from public.profiles p
+    where public.profil_erwartet(p.id, v_sichtbar, v_datum)
+    order by lower(coalesce(nullif(p.cevi_name, ''), p.vorname));
+end;
+$$;
+
+-- Ist die Liste abgeschlossen? Von wem, wann?
+create or replace function public.anwesenheit_status(p_programm uuid)
+returns table (abgeschlossen boolean, von text, am timestamptz)
+language plpgsql stable security definer set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  perform 1 from public.anwesenheit_pruefen(p_programm, false);
+  return query
+    select e.programm_id is not null,
+           coalesce(nullif(pr.cevi_name, ''), pr.vorname),
+           e.erfasst_am
+    from (select 1) x
+    left join public.anwesenheit_erfasst e on e.programm_id = p_programm
+    left join public.profiles pr on pr.id = e.erfasst_von;
+end;
+$$;
+
+-- Einen Haken setzen oder entfernen (wird sofort gespeichert)
+create or replace function public.anwesenheit_setzen(p_programm uuid, p_user uuid, p_da boolean)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_sichtbar text; v_datum date;
+begin
+  select a.sichtbar, a.datum into v_sichtbar, v_datum from public.anwesenheit_pruefen(p_programm, true) a;
+  if not public.profil_erwartet(p_user, v_sichtbar, v_datum) then
+    raise exception 'Diese Person wird bei diesem Programm nicht erwartet.';
+  end if;
+  if p_da then
+    insert into public.anwesenheit (programm_id, user_id, angekreuzt_von)
+    values (p_programm, p_user, (select auth.uid()))
+    on conflict (programm_id, user_id) do nothing;
+  else
+    delete from public.anwesenheit where programm_id = p_programm and user_id = p_user;
+  end if;
+end;
+$$;
+
+-- Liste abschliessen: ab jetzt zählt sie in der Auswertung
+create or replace function public.anwesenheit_abschliessen(p_programm uuid)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  perform 1 from public.anwesenheit_pruefen(p_programm, true);
+  insert into public.anwesenheit_erfasst (programm_id, erfasst_von)
+  values (p_programm, (select auth.uid()))
+  on conflict (programm_id) do nothing;
+end;
+$$;
+
+-- Auswertung (nur AL): pro Person für ein Jahr, nur abgeschlossene Programme
+create or replace function public.anwesenheit_auswertung(p_jahr int)
+returns table (user_id uuid, vorname text, nachname text, cevi_name text, gruppe text,
+               erwartet int, anwesend int, abgemeldet int, ohne_abmeldung int)
+language plpgsql stable security definer set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  if not (select public.ist_al()) then raise exception 'Nur die Abteilungsleitung sieht die Auswertung.'; end if;
+  return query
+    select p.id, p.vorname, p.nachname, p.cevi_name, p.gruppe,
+           count(*)::int,
+           (count(*) filter (where w.user_id is not null))::int,
+           (count(*) filter (where w.user_id is null and a.user_id is not null))::int,
+           (count(*) filter (where w.user_id is null and a.user_id is null))::int
+    from public.programme pr
+    join public.anwesenheit_erfasst e on e.programm_id = pr.id
+    join public.profiles p on public.profil_erwartet(p.id, pr.sichtbar_fuer, pr.datum)
+    left join public.anwesenheit w on w.programm_id = pr.id and w.user_id = p.id
+    left join public.abmeldungen a on a.programm_id = pr.id and a.user_id = p.id
+    where extract(year from pr.datum) = p_jahr
+    group by p.id, p.vorname, p.nachname, p.cevi_name, p.gruppe
+    order by 9 desc, lower(coalesce(nullif(p.cevi_name, ''), p.vorname));
+end;
+$$;
+
+-- Auswertung (nur AL): die Programme, bei denen jemand ohne Abmeldung fehlte
+create or replace function public.anwesenheit_fehlt(p_jahr int)
+returns table (user_id uuid, programm_id uuid, datum date, titel text)
+language plpgsql stable security definer set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  if not (select public.ist_al()) then raise exception 'Nur die Abteilungsleitung sieht die Auswertung.'; end if;
+  return query
+    select p.id, pr.id, pr.datum, pr.titel
+    from public.programme pr
+    join public.anwesenheit_erfasst e on e.programm_id = pr.id
+    join public.profiles p on public.profil_erwartet(p.id, pr.sichtbar_fuer, pr.datum)
+    where extract(year from pr.datum) = p_jahr
+      and not exists (select 1 from public.anwesenheit w where w.programm_id = pr.id and w.user_id = p.id)
+      and not exists (select 1 from public.abmeldungen a where a.programm_id = pr.id and a.user_id = p.id)
+    order by pr.datum, p.id;
+end;
+$$;
+
+-- Auswertung (nur AL): vergangene Programme, deren Liste noch nicht abgeschlossen wurde
+create or replace function public.anwesenheit_offen(p_jahr int)
+returns table (programm_id uuid, datum date, titel text)
+language plpgsql stable security definer set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  if not (select public.ist_al()) then raise exception 'Nur die Abteilungsleitung sieht die Auswertung.'; end if;
+  return query
+    select pr.id, pr.datum, pr.titel
+    from public.programme pr
+    where extract(year from pr.datum) = p_jahr
+      and pr.datum <= (select public.heute_ch())
+      and not exists (select 1 from public.anwesenheit_erfasst e where e.programm_id = pr.id)
+    order by pr.datum;
+end;
+$$;
+
+revoke all on function public.ist_al() from public, anon;
+revoke all on function public.profil_erwartet(uuid, text, date) from public, anon, authenticated;
+revoke all on function public.anwesenheit_pruefen(uuid, boolean) from public, anon, authenticated;
+revoke all on function public.anwesenheit_liste(uuid) from public, anon;
+revoke all on function public.anwesenheit_status(uuid) from public, anon;
+revoke all on function public.anwesenheit_setzen(uuid, uuid, boolean) from public, anon;
+revoke all on function public.anwesenheit_abschliessen(uuid) from public, anon;
+revoke all on function public.anwesenheit_auswertung(int) from public, anon;
+revoke all on function public.anwesenheit_fehlt(int) from public, anon;
+revoke all on function public.anwesenheit_offen(int) from public, anon;
+grant execute on function public.ist_al() to authenticated;
+grant execute on function public.anwesenheit_liste(uuid) to authenticated;
+grant execute on function public.anwesenheit_status(uuid) to authenticated;
+grant execute on function public.anwesenheit_setzen(uuid, uuid, boolean) to authenticated;
+grant execute on function public.anwesenheit_abschliessen(uuid) to authenticated;
+grant execute on function public.anwesenheit_auswertung(int) to authenticated;
+grant execute on function public.anwesenheit_fehlt(int) to authenticated;
+grant execute on function public.anwesenheit_offen(int) to authenticated;
+
 -- ---------- Wach-Ping (gegen die Pause des Gratis-Projekts) ---------------
 -- Supabase pausiert Gratis-Projekte nach ca. 7 Tagen ohne Aktivität. Eine GitHub-Action
 -- (.github/workflows/supabase-wachhalten.yml) ruft diese Funktion wöchentlich auf.

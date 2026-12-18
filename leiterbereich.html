@@ -10,7 +10,7 @@
 <meta name="description" content="Interner Bereich für Leiterinnen und Leiter der Cevi Schönholzerswilen-Wuppenau.">
 <meta name="theme-color" content="#323394">
 <link rel="icon" type="image/png" href="bilder/favicon.png">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 <script src="js/theme.js?v=1"></script>
 </head>
 <body>
@@ -71,9 +71,11 @@
 
       <div id="lb-tabs" class="lb-tabs">
         <button id="lb-tab-meine-btn" class="lb-tabbtn" type="button" aria-pressed="true">Meine Abmeldungen</button>
+        <button id="lb-tab-anwesenheit-btn" class="lb-tabbtn" type="button" aria-pressed="false">Anwesenheit</button>
         <button id="lb-tab-einstellungen-btn" class="lb-tabbtn" type="button" aria-pressed="false">Einstellungen</button>
         <button id="lb-tab-uebersicht-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Übersicht aller Abmeldungen</button>
         <button id="lb-tab-liste-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Leiterliste</button>
+        <button id="lb-tab-auswertung-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Auswertung Anwesenheit</button>
       </div>
 
       <div id="lb-tab-meine">
@@ -91,9 +93,46 @@
             <p class="form-note">Deine Wahl wird sofort gespeichert. Danach siehst du auch die Vorbereitungshöcks deiner Gruppe. Ändern kannst du sie später unter «Einstellungen».</p>
           </form>
         </div>
-        <h2>Kommende Programme</h2>
+        <div class="lb-werkzeug"><h2>Kommende Programme</h2><div id="lb-filter-meine" class="lb-filter"></div></div>
         <p class="lead">Kannst du an einem Programm nicht dabei sein? Melde dich hier ab und gib den Grund an. Die Abteilungsleitung und die Gruppenleitung sehen deine Abmeldung.</p>
+        <p id="lb-meine-info" class="form-note lb-filterinfo" hidden></p>
         <div id="lb-programme" class="lb-liste"></div>
+      </div>
+
+      <div id="lb-tab-anwesenheit" hidden>
+        <h2>Anwesenheit</h2>
+        <p class="lead">Wer sollte beim Programm dabei sein? Kreuze an, wer da war. Jeder Haken wird sofort gespeichert und ist für alle Leitenden sichtbar. Am Schluss schliesst du die Liste ab, erst dann zählt sie in der Auswertung der Abteilungsleitung.</p>
+        <div class="lb-anw-kopf">
+          <div><label for="lb-anw-programm">Programm</label><select id="lb-anw-programm"></select></div>
+          <button id="lb-anw-neu" class="btn btn-outline btn-klein" type="button">Aktualisieren</button>
+        </div>
+        <div id="lb-anw-leer" class="hinweis" hidden>In den letzten Tagen fand kein Programm statt, für das du die Anwesenheit erfassen kannst.</div>
+        <div id="lb-anw-karte" class="card lb-anw" hidden>
+          <p id="lb-anw-summe" class="lb-anw-summe" aria-live="polite"></p>
+          <ul id="lb-anw-liste" class="lb-anw-liste"></ul>
+          <div id="lb-anw-abm-box" hidden>
+            <h3>Abgemeldet</h3>
+            <ul id="lb-anw-abm" class="lb-anw-abm"></ul>
+          </div>
+          <p id="lb-anw-status" class="form-note"></p>
+          <div class="btn-row"><button id="lb-anw-abschliessen" class="btn btn-primary btn-klein" type="button">Liste abschliessen</button></div>
+        </div>
+      </div>
+
+      <div id="lb-tab-auswertung" hidden>
+        <h2>Auswertung Anwesenheit</h2>
+        <p class="lead">Wer hat wie oft ohne Abmeldung gefehlt? Gezählt werden nur Programme, deren Anwesenheitsliste abgeschlossen wurde. Als erwartet gilt, wer das Programm sehen darf (Gruppen-Höcks: die Leitenden der Gruppe, Al-Höcks: die AL). Die Gruppe ist die jetzige Gruppe der Person.</p>
+        <div class="lb-anw-kopf">
+          <div><label for="lb-ausw-jahr">Jahr</label><select id="lb-ausw-jahr"></select></div>
+        </div>
+        <div id="lb-ausw-offen" class="hinweis" hidden></div>
+        <div id="lb-ausw-leer" class="hinweis" hidden>In diesem Jahr gibt es noch keine abgeschlossenen Anwesenheitslisten.</div>
+        <div class="lb-tabelle-wrap" id="lb-ausw-wrap" tabindex="0" role="region" aria-label="Auswertung Anwesenheit" hidden>
+          <table class="lb-tabelle" id="lb-ausw-tabelle">
+            <thead><tr><th scope="col">Leiter/-in</th><th scope="col">Gruppe</th><th scope="col">Erwartet</th><th scope="col">Anwesend</th><th scope="col">Abgemeldet</th><th scope="col">Ohne Abmeldung gefehlt</th><th scope="col">Fehlte am</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="lb-tab-einstellungen" hidden>
@@ -167,8 +206,9 @@
       </div>
 
       <div id="lb-tab-uebersicht" hidden>
-        <h2>Wer ist abgemeldet?</h2>
+        <div class="lb-werkzeug"><h2>Wer ist abgemeldet?</h2><div id="lb-filter-uebersicht" class="lb-filter"></div></div>
         <label class="lb-check"><input id="lb-vergangene" type="checkbox"> Vergangene Programme anzeigen (letzte 6 Monate)</label>
+        <p id="lb-uebersicht-info" class="form-note lb-filterinfo" hidden></p>
         <div id="lb-uebersicht" class="lb-liste"></div>
 
         <div class="card lb-neu">
@@ -243,6 +283,6 @@
 <script src="js/main.js?v=7"></script>
 <script src="js/leiterbereich-config.js?v=1"></script>
 <script src="js/vendor/supabase.js?v=2.120.1"></script>
-<script src="js/leiterbereich.js?v=5"></script>
+<script src="js/leiterbereich.js?v=6"></script>
 </body>
 </html>

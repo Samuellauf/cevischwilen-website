@@ -1,4 +1,4 @@
-/* Leiterbereich: Login, Abmeldungen, Einstellungen, Übersicht und Leiterliste für AL und Gruppenleitung.
+/* Leiterbereich: Login, Abmeldungen, Anwesenheit, Einstellungen, Übersicht, Leiterliste und Auswertung (AL und Gruppenleitung).
    Alle Zugriffsregeln erzwingt die Datenbank (supabase/schema.sql). Dieses Skript ist nur die
    Oberfläche. Texte aus der Datenbank werden ausschliesslich mit textContent eingefügt. */
 (function () {
@@ -9,6 +9,7 @@
   var sb = null;          // Supabase-Client
   var profil = null;      // eigenes Profil
   var istFuehrung = false;
+  var istAL = false;
   var aktuellerTab = "meine";
   var RollenText = { al: "Abteilungsleitung", gruppenleiter: "Gruppenleitung", leiter: "Leiter/-in" };
 
@@ -121,9 +122,16 @@
     $("lb-pw-aendern").addEventListener("click", function () { passwortAnsicht(false); });
     $("lb-logout").addEventListener("click", ausloggen);
     $("lb-tab-meine-btn").addEventListener("click", function () { tab("meine"); });
+    $("lb-tab-anwesenheit-btn").addEventListener("click", function () { tab("anwesenheit"); });
     $("lb-tab-einstellungen-btn").addEventListener("click", function () { tab("einstellungen"); });
     $("lb-tab-uebersicht-btn").addEventListener("click", function () { tab("uebersicht"); });
     $("lb-tab-liste-btn").addEventListener("click", function () { tab("liste"); });
+    $("lb-tab-auswertung-btn").addEventListener("click", function () { tab("auswertung"); });
+    $("lb-anw-programm").addEventListener("change", anwesenheitLaden);
+    $("lb-anw-neu").addEventListener("click", anwesenheitLaden);
+    $("lb-anw-abschliessen").addEventListener("click", anwesenheitAbschliessen);
+    $("lb-ausw-jahr").addEventListener("change", auswertungLaden);
+    filterEinrichten();
     $("lb-liste-export").addEventListener("click", listeExportieren);
     $("lb-daten-form").addEventListener("submit", datenSpeichern);
     $("lb-gruppe-erst-wahl").addEventListener("change", function () {
@@ -239,6 +247,7 @@
     }
     profil = p.data;
     istFuehrung = profil.rolle === "al" || profil.rolle === "gruppenleiter";
+    istAL = profil.rolle === "al";
     if (!profil.pw_gesetzt) { passwortAnsicht(true); return; }
     appZeigen();
   }
@@ -252,20 +261,24 @@
     datenAnzeigen();
     zeige("lb-tab-uebersicht-btn", istFuehrung);
     zeige("lb-tab-liste-btn", istFuehrung);
+    zeige("lb-tab-auswertung-btn", istAL);
     ansicht("app");
     tab(zielTab || "meine");
   }
 
   function tab(name) {
     if (!istFuehrung && (name === "uebersicht" || name === "liste")) name = "meine";
+    if (!istAL && name === "auswertung") name = "meine";
     aktuellerTab = name;
-    ["meine", "einstellungen", "uebersicht", "liste"].forEach(function (t) {
+    ["meine", "anwesenheit", "einstellungen", "uebersicht", "liste", "auswertung"].forEach(function (t) {
       zeige("lb-tab-" + t, t === name);
       $("lb-tab-" + t + "-btn").setAttribute("aria-pressed", t === name ? "true" : "false");
     });
     if (name === "meine") { zeige("lb-gruppe-erst", !profil.gruppe); ladeMeine(); }
     else if (name === "uebersicht") ladeUebersicht();
     else if (name === "liste") ladeListe();
+    else if (name === "anwesenheit") anwesenheitStart();
+    else if (name === "auswertung") auswertungStart();
   }
 
   /* ---------- Passwort ---------- */
@@ -296,6 +309,8 @@
 
   /* ---------- Meine Abmeldungen ---------- */
 
+  var meineDaten = null;   // { progs, abm } für das Filtern ohne neues Laden
+
   async function ladeMeine() {
     var box = $("lb-programme");
     leeren(box);
@@ -307,13 +322,33 @@
     var progs = results[0], mine = results[1];
     leeren(box);
     if (progs.error || mine.error) { meldung(fehlertext(progs.error || mine.error), "fehler"); return; }
-    if (!progs.data.length) {
-      box.appendChild(el("p", "hinweis", "Aktuell sind keine kommenden Programme eingetragen."));
-      return;
-    }
     var nachProgramm = {};
     mine.data.forEach(function (a) { nachProgramm[a.programm_id] = a; });
-    progs.data.forEach(function (p) { box.appendChild(programmKarte(p, nachProgramm[p.id])); });
+    meineDaten = { progs: progs.data, abm: nachProgramm };
+    meineFilter.setzeOptionen("fuer", fuerOptionen(progs.data));
+    meineZeigen();
+  }
+
+  function meineZeigen() {
+    var box = $("lb-programme");
+    leeren(box);
+    if (!meineDaten) return;
+    if (!meineDaten.progs.length) {
+      box.appendChild(el("p", "hinweis", "Aktuell sind keine kommenden Programme eingetragen."));
+      filterInfo("lb-meine-info", meineFilter, 0, 0, "Programme");
+      return;
+    }
+    var f = meineFilter.werte;
+    var treffer = meineDaten.progs.filter(function (p) {
+      var abm = meineDaten.abm[p.id];
+      if (f.status.length && f.status.indexOf(abm ? "abgemeldet" : "offen") < 0) return false;
+      if (f.fuer.length && f.fuer.indexOf(p.sichtbar_fuer || "alle") < 0) return false;
+      if (f.zeit !== "alle" && p.datum > inTagen(+f.zeit)) return false;
+      return textTrifft(f.suche, p.titel + " " + (p.beschreibung || ""));
+    });
+    treffer.forEach(function (p) { box.appendChild(programmKarte(p, meineDaten.abm[p.id])); });
+    if (!treffer.length) box.appendChild(el("p", "hinweis", "Kein Programm passt zu deinen Filtern."));
+    filterInfo("lb-meine-info", meineFilter, treffer.length, meineDaten.progs.length, "Programme");
   }
 
   function programmKarte(p, abm) {
@@ -323,8 +358,11 @@
     titel.appendChild(el("p", "lb-datum", datumText(p.datum)));
     titel.appendChild(el("h3", null, p.titel));
     kopf.appendChild(titel);
-    if (abm) kopf.appendChild(el("span", "tag lb-tag-abm", "Abgemeldet"));
-    else if (p.sichtbar_fuer) kopf.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
+    /* Rechts oben, immer am gleichen Ort: Status, darunter der Knopf */
+    var seite = el("div", "lb-prog-seite");
+    if (abm) seite.appendChild(el("span", "tag lb-tag-abm", "Abgemeldet"));
+    else if (p.sichtbar_fuer) seite.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
+    kopf.appendChild(seite);
     karte.appendChild(kopf);
     if (p.beschreibung) karte.appendChild(el("p", "form-note", p.beschreibung));
 
@@ -333,22 +371,21 @@
       g.appendChild(el("strong", null, "Dein Grund: "));
       g.appendChild(document.createTextNode(abm.grund));
       karte.appendChild(g);
-      var row = el("div", "btn-row");
       var wieder = el("button", "btn btn-outline btn-klein", "Doch wieder anmelden");
       wieder.type = "button";
       wieder.addEventListener("click", function () { wiederAnmelden(abm, wieder); });
-      row.appendChild(wieder);
-      karte.appendChild(row);
+      seite.appendChild(wieder);
     } else {
       var oeffnen = el("button", "btn btn-primary btn-klein", "Abmelden");
       oeffnen.type = "button";
-      var form = abmeldeFormular(p, function () { form.hidden = true; oeffnen.hidden = false; });
+      oeffnen.setAttribute("aria-expanded", "false");
+      var form = abmeldeFormular(p, function () { form.hidden = true; oeffnen.setAttribute("aria-expanded", "false"); oeffnen.focus(); });
       form.hidden = true;
       oeffnen.addEventListener("click", function () {
-        form.hidden = false; oeffnen.hidden = true;
+        form.hidden = false; oeffnen.setAttribute("aria-expanded", "true");
         form.querySelector("textarea").focus();
       });
-      karte.appendChild(oeffnen);
+      seite.appendChild(oeffnen);
       karte.appendChild(form);
     }
     return karte;
@@ -457,6 +494,8 @@
 
   /* ---------- Übersicht (AL und Gruppenleitung) ---------- */
 
+  var uebersichtDaten = null;   // { progs, nach } für das Filtern ohne neues Laden
+
   async function ladeUebersicht() {
     var box = $("lb-uebersicht");
     leeren(box);
@@ -469,18 +508,55 @@
     var ids = progs.data.map(function (p) { return p.id; });
     var abm = ids.length
       ? await sb.from("abmeldungen")
-          .select("id,programm_id,grund,created_at,profiles(vorname,nachname,cevi_name,gruppe)")
+          .select("id,programm_id,user_id,grund,created_at,profiles(vorname,nachname,cevi_name,gruppe)")
           .in("programm_id", ids)
       : { data: [] };
+    if (abm.error) { leeren(box); meldung(fehlertext(abm.error), "fehler"); return; }
+    var nach = {}, personen = {}, gruppen = {};
+    abm.data.forEach(function (a) {
+      (nach[a.programm_id] = nach[a.programm_id] || []).push(a);
+      personen[a.user_id] = anzeigeName(a.profiles);
+      gruppen[(a.profiles && a.profiles.gruppe) || "ohne"] = true;
+    });
+    uebersichtDaten = { progs: progs.data, nach: nach, alle: alle };
+    uebersichtFilter.setzeOptionen("fuer", fuerOptionen(progs.data));
+    uebersichtFilter.setzeOptionen("person", Object.keys(personen)
+      .sort(function (x, y) { return personen[x].localeCompare(personen[y], "de"); })
+      .map(function (id) { return { wert: id, text: personen[id] }; }));
+    uebersichtFilter.setzeOptionen("pgruppe", Object.keys(gruppen).sort().map(function (g) {
+      return { wert: g, text: g === "ohne" ? "Ohne Gruppe" : g };
+    }));
+    uebersichtZeigen();
+  }
+
+  function uebersichtZeigen() {
+    var box = $("lb-uebersicht");
     leeren(box);
-    if (abm.error) { meldung(fehlertext(abm.error), "fehler"); return; }
-    if (!progs.data.length) {
-      box.appendChild(el("p", "hinweis", alle ? "Keine vergangenen Programme in den letzten 6 Monaten." : "Keine kommenden Programme eingetragen. Lege unten eines an."));
+    if (!uebersichtDaten) return;
+    var d = uebersichtDaten, f = uebersichtFilter.werte;
+    if (!d.progs.length) {
+      box.appendChild(el("p", "hinweis", d.alle ? "Keine vergangenen Programme in den letzten 6 Monaten." : "Keine kommenden Programme eingetragen. Lege unten eines an."));
+      filterInfo("lb-uebersicht-info", uebersichtFilter, 0, 0, "Programme");
       return;
     }
-    var nach = {};
-    abm.data.forEach(function (a) { (nach[a.programm_id] = nach[a.programm_id] || []).push(a); });
-    progs.data.forEach(function (p) { box.appendChild(uebersichtKarte(p, nach[p.id] || [])); });
+    var nurPerson = f.person || f.pgruppe.length;
+    var gezeigt = 0;
+    d.progs.forEach(function (p) {
+      var liste = (d.nach[p.id] || []).filter(function (a) {
+        var g = (a.profiles && a.profiles.gruppe) || "ohne";
+        return (!f.person || a.user_id === f.person) && (!f.pgruppe.length || f.pgruppe.indexOf(g) >= 0);
+      });
+      if (f.abm === "mit" && !liste.length) return;
+      if (f.abm === "ohne" && (d.nach[p.id] || []).length) return;
+      if (nurPerson && f.abm !== "ohne" && !liste.length) return;
+      if (f.fuer.length && f.fuer.indexOf(p.sichtbar_fuer || "alle") < 0) return;
+      if (f.zeit !== "alle" && (d.alle ? p.datum < vorTagen(+f.zeit) : p.datum > inTagen(+f.zeit))) return;
+      if (!textTrifft(f.suche, p.titel + " " + (p.beschreibung || ""))) return;
+      gezeigt++;
+      box.appendChild(uebersichtKarte(p, liste));
+    });
+    if (!gezeigt) box.appendChild(el("p", "hinweis", "Kein Programm passt zu den Filtern."));
+    filterInfo("lb-uebersicht-info", uebersichtFilter, gezeigt, d.progs.length, "Programme");
   }
 
   function sichtbarText(s) {
@@ -491,6 +567,8 @@
     var d = new Date(); d.setDate(d.getDate() - n);
     return d.toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" });
   }
+
+  function inTagen(n) { return vorTagen(-n); }
 
   function anzeigeName(pr) {
     if (!pr) return "Unbekannt";
@@ -505,9 +583,12 @@
     titel.appendChild(el("p", "lb-datum", datumText(p.datum)));
     titel.appendChild(el("h3", null, p.titel));
     kopf.appendChild(titel);
-    kopf.appendChild(el("span", "tag" + (liste.length ? " lb-tag-abm" : ""),
+    /* Rechts oben, immer am gleichen Ort: Anzahl Abmeldungen, darunter für wen */
+    var seite = el("div", "lb-prog-seite");
+    seite.appendChild(el("span", "tag" + (liste.length ? " lb-tag-abm" : ""),
       liste.length === 0 ? "Keine Abmeldungen" : liste.length === 1 ? "1 Abmeldung" : liste.length + " Abmeldungen"));
-    if (p.sichtbar_fuer) kopf.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
+    if (p.sichtbar_fuer) seite.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
+    kopf.appendChild(seite);
     karte.appendChild(kopf);
 
     if (liste.length) {
@@ -528,7 +609,8 @@
     var del = el("button", "btn btn-outline btn-klein", "Programm löschen");
     del.type = "button";
     del.addEventListener("click", async function () {
-      var hinweis = liste.length ? " Die " + liste.length + " Abmeldung(en) werden dabei auch gelöscht." : "";
+      var n = (uebersichtDaten.nach[p.id] || []).length;
+      var hinweis = n ? " Die " + n + " Abmeldung(en) werden dabei auch gelöscht." : "";
       if (!window.confirm("Programm «" + p.titel + "» wirklich löschen?" + hinweis)) return;
       beschaeftigt(del, true);
       var r = await sb.from("programme").delete().eq("id", p.id);
@@ -556,6 +638,355 @@
     e.target.reset();
     meldung("Programm «" + titel + "» ist eingetragen.", "ok");
     ladeUebersicht();
+  }
+
+  /* ---------- Runder Filterknopf ---------- */
+
+  var meineFilter = null, uebersichtFilter = null;
+
+  function textTrifft(suche, text) {
+    var worte = String(suche || "").toLowerCase().split(/\s+/).filter(Boolean);
+    var t = String(text || "").toLowerCase();
+    return worte.every(function (w) { return t.indexOf(w) >= 0; });
+  }
+
+  /* Wer darf das Programm sehen? (leer = alle Leitenden) */
+  function fuerOptionen(progs) {
+    var vorhanden = {};
+    progs.forEach(function (p) { vorhanden[p.sichtbar_fuer || "alle"] = true; });
+    return Object.keys(vorhanden).sort(function (a, b) {
+      var ra = a === "alle" ? 0 : a === "al" ? 1 : 2, rb = b === "alle" ? 0 : b === "al" ? 1 : 2;
+      return ra - rb || a.localeCompare(b, "de");
+    }).map(function (w) { return { wert: w, text: w === "alle" ? "Alle Leitenden" : sichtbarText(w) }; });
+  }
+
+  function trichterSymbol() {
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    var pfad = document.createElementNS(NS, "path");
+    pfad.setAttribute("d", "M4 5h16l-6.2 7.6V19l-3.6 1.6v-8z");
+    svg.appendChild(pfad);
+    return svg;
+  }
+
+  /* felder: [{ key, art: "checks" | "radio" | "select" | "text", label, optionen, standard }]
+     Gefiltert wird im Browser, über die schon geladenen Programme. */
+  function filterBauen(host, name, felder, beiAenderung) {
+    var zustand = {}, bereiche = {};
+    felder.forEach(function (f) {
+      zustand[f.key] = f.art === "checks" ? [] : f.art === "radio" ? f.standard : "";
+    });
+
+    var knopf = el("button", "lb-filterknopf");
+    knopf.type = "button";
+    knopf.setAttribute("aria-expanded", "false");
+    knopf.setAttribute("aria-controls", "lb-filterpanel-" + name);
+    knopf.setAttribute("aria-label", "Filter");
+    knopf.title = "Filter";
+    knopf.appendChild(trichterSymbol());
+    var zahl = el("span", "lb-filterzahl");
+    zahl.hidden = true;
+    zahl.setAttribute("aria-hidden", "true");
+    knopf.appendChild(zahl);
+
+    var panel = el("div", "lb-filterpanel");
+    panel.id = "lb-filterpanel-" + name;
+    panel.hidden = true;
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", "Filter");
+
+    function istAktiv(f) {
+      var w = zustand[f.key];
+      return f.art === "checks" ? w.length > 0 : f.art === "radio" ? w !== f.standard : String(w).trim() !== "";
+    }
+    function aktiv() { return felder.filter(istAktiv).length; }
+
+    function badge() {
+      var n = aktiv();
+      zahl.hidden = n === 0;
+      zahl.textContent = String(n);
+      knopf.classList.toggle("aktiv", n > 0);
+      knopf.setAttribute("aria-label", n ? "Filter (" + n + " aktiv)" : "Filter");
+    }
+    function geaendert() { badge(); beiAenderung(); }
+
+    function bereichZeichnen(f) {
+      var fs = bereiche[f.key] || (bereiche[f.key] = el("fieldset"));
+      leeren(fs);
+      fs.appendChild(el("legend", null, f.label));
+      var opts = f.optionen || [];
+      fs.hidden = (f.art === "checks" && opts.length < 2) || (f.art === "select" && opts.length < 1);
+      if (f.art === "text") {
+        var inp = el("input");
+        inp.type = "search"; inp.maxLength = 60; inp.value = zustand[f.key];
+        inp.setAttribute("aria-label", f.label);
+        inp.addEventListener("input", function () { zustand[f.key] = inp.value; geaendert(); });
+        fs.appendChild(inp);
+      } else if (f.art === "select") {
+        var sel = el("select");
+        sel.setAttribute("aria-label", f.label);
+        var alle = el("option", null, "Alle"); alle.value = ""; sel.appendChild(alle);
+        opts.forEach(function (o) { var oe = el("option", null, o.text); oe.value = o.wert; sel.appendChild(oe); });
+        sel.value = zustand[f.key];
+        sel.addEventListener("change", function () { zustand[f.key] = sel.value; geaendert(); });
+        fs.appendChild(sel);
+      } else {
+        opts.forEach(function (o) {
+          var lab = el("label", "lb-check");
+          var inp = el("input");
+          inp.type = f.art === "radio" ? "radio" : "checkbox";
+          inp.name = "lb-f-" + name + "-" + f.key;
+          inp.value = o.wert;
+          inp.checked = f.art === "radio" ? zustand[f.key] === o.wert : zustand[f.key].indexOf(o.wert) >= 0;
+          inp.addEventListener("change", function () {
+            if (f.art === "radio") zustand[f.key] = o.wert;
+            else {
+              var i = zustand[f.key].indexOf(o.wert);
+              if (inp.checked && i < 0) zustand[f.key].push(o.wert);
+              if (!inp.checked && i >= 0) zustand[f.key].splice(i, 1);
+            }
+            geaendert();
+          });
+          lab.appendChild(inp);
+          lab.appendChild(el("span", null, o.text));
+          fs.appendChild(lab);
+        });
+      }
+    }
+
+    felder.forEach(function (f) { bereichZeichnen(f); panel.appendChild(bereiche[f.key]); });
+
+    var fuss = el("div", "lb-filterfuss");
+    var reset = el("button", "btn btn-outline btn-klein", "Zurücksetzen");
+    reset.type = "button";
+    var fertig = el("button", "btn btn-primary btn-klein", "Fertig");
+    fertig.type = "button";
+    fuss.appendChild(reset); fuss.appendChild(fertig);
+    panel.appendChild(fuss);
+
+    function offen(an) {
+      panel.hidden = !an;
+      knopf.setAttribute("aria-expanded", an ? "true" : "false");
+    }
+    knopf.addEventListener("click", function () { offen(panel.hidden); });
+    fertig.addEventListener("click", function () { offen(false); knopf.focus(); });
+    reset.addEventListener("click", function () { zuruecksetzen(); });
+    document.addEventListener("click", function (e) { if (!panel.hidden && !host.contains(e.target)) offen(false); });
+    host.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) { offen(false); knopf.focus(); }
+    });
+
+    host.appendChild(knopf);
+    host.appendChild(panel);
+
+    function zuruecksetzen() {
+      felder.forEach(function (f) {
+        zustand[f.key] = f.art === "checks" ? [] : f.art === "radio" ? f.standard : "";
+        bereichZeichnen(f);
+      });
+      geaendert();
+    }
+
+    return {
+      werte: zustand,
+      aktiv: aktiv,
+      zuruecksetzen: zuruecksetzen,
+      /* Auswahl neu setzen (z. B. nach dem Laden); alte Wahl bleibt, soweit es sie noch gibt */
+      setzeOptionen: function (key, optionen) {
+        var f = felder.filter(function (x) { return x.key === key; })[0];
+        f.optionen = optionen;
+        var gueltig = optionen.map(function (o) { return o.wert; });
+        if (f.art === "checks") zustand[key] = zustand[key].filter(function (w) { return gueltig.indexOf(w) >= 0; });
+        else if (f.art === "select" && gueltig.indexOf(zustand[key]) < 0) zustand[key] = "";
+        bereichZeichnen(f);
+        badge();
+      }
+    };
+  }
+
+  var ZEIT_OPTIONEN = [
+    { wert: "alle", text: "Alle" }, { wert: "7", text: "7 Tage" },
+    { wert: "30", text: "30 Tage" }, { wert: "90", text: "3 Monate" }
+  ];
+
+  function filterEinrichten() {
+    meineFilter = filterBauen($("lb-filter-meine"), "meine", [
+      { key: "status", art: "checks", label: "Status", optionen: [
+        { wert: "offen", text: "Noch nicht abgemeldet" }, { wert: "abgemeldet", text: "Abgemeldet" }] },
+      { key: "fuer", art: "checks", label: "Für wen", optionen: [] },
+      { key: "zeit", art: "radio", label: "Zeitraum (ab heute)", standard: "alle", optionen: ZEIT_OPTIONEN },
+      { key: "suche", art: "text", label: "Suche im Titel" }
+    ], meineZeigen);
+    uebersichtFilter = filterBauen($("lb-filter-uebersicht"), "uebersicht", [
+      { key: "abm", art: "radio", label: "Abmeldungen", standard: "alle", optionen: [
+        { wert: "alle", text: "Alle Programme" }, { wert: "mit", text: "Nur mit Abmeldungen" }, { wert: "ohne", text: "Nur ohne Abmeldungen" }] },
+      { key: "person", art: "select", label: "Person", optionen: [] },
+      { key: "pgruppe", art: "checks", label: "Gruppe der Person", optionen: [] },
+      { key: "fuer", art: "checks", label: "Für wen ist das Programm", optionen: [] },
+      { key: "zeit", art: "radio", label: "Zeitraum", standard: "alle", optionen: ZEIT_OPTIONEN },
+      { key: "suche", art: "text", label: "Suche im Titel" }
+    ], uebersichtZeigen);
+  }
+
+  function filterInfo(id, filter, treffer, gesamt, wort) {
+    var p = $(id);
+    leeren(p);
+    if (!filter.aktiv()) { p.hidden = true; return; }
+    p.hidden = false;
+    p.appendChild(document.createTextNode(treffer + " von " + gesamt + " " + wort + " werden angezeigt. "));
+    var b = el("button", null, "Filter zurücksetzen");
+    b.type = "button";
+    b.addEventListener("click", function () { filter.zuruecksetzen(); });
+    p.appendChild(b);
+  }
+
+  /* ---------- Anwesenheit ---------- */
+
+  function leiterName(r) { return r.cevi_name ? r.cevi_name + " (" + r.vorname + ")" : r.vorname; }
+
+  async function anwesenheitStart() {
+    var tage = istAL ? 90 : 14;
+    var r = await sb.from("programme").select("id,datum,titel,sichtbar_fuer")
+      .lte("datum", heute()).gte("datum", vorTagen(tage)).order("datum", { ascending: false });
+    if (r.error) { meldung(fehlertext(r.error), "fehler"); return; }
+    var sel = $("lb-anw-programm"), alt = sel.value;
+    leeren(sel);
+    r.data.forEach(function (p) {
+      var o = el("option", null, datumKurz(p.datum) + " – " + p.titel + (p.sichtbar_fuer ? " (" + sichtbarText(p.sichtbar_fuer) + ")" : ""));
+      o.value = p.id;
+      sel.appendChild(o);
+    });
+    zeige("lb-anw-leer", !r.data.length);
+    zeige("lb-anw-karte", false);
+    zeige("lb-anw-programm", r.data.length > 0);
+    if (!r.data.length) return;
+    if (alt && r.data.some(function (p) { return p.id === alt; })) sel.value = alt;
+    await anwesenheitLaden();
+  }
+
+  function anwesenheitSumme(liste) {
+    var erwartet = liste.filter(function (x) { return !x.abgemeldet; });
+    var da = erwartet.filter(function (x) { return x.cb.checked; }).length;
+    $("lb-anw-summe").textContent = da + " von " + erwartet.length + " anwesend";
+  }
+
+  async function anwesenheitLaden() {
+    var id = $("lb-anw-programm").value;
+    if (!id) return;
+    var res = await Promise.all([
+      sb.rpc("anwesenheit_liste", { p_programm: id }),
+      sb.rpc("anwesenheit_status", { p_programm: id })
+    ]);
+    if ($("lb-anw-programm").value !== id) return;   // inzwischen ein anderes Programm gewählt
+    if (res[0].error || res[1].error) { zeige("lb-anw-karte", false); meldung(fehlertext(res[0].error || res[1].error), "fehler"); return; }
+
+    var ul = $("lb-anw-liste"), abm = $("lb-anw-abm");
+    leeren(ul); leeren(abm);
+    var zeilen = [];
+    var abgemeldete = res[0].data.filter(function (x) { return x.abgemeldet; });
+    res[0].data.filter(function (x) { return !x.abgemeldet; }).forEach(function (x) {
+      var li = el("li", x.anwesend ? "da" : "");
+      var lab = el("label");
+      var cb = el("input");
+      cb.type = "checkbox"; cb.checked = !!x.anwesend;
+      lab.appendChild(cb);
+      lab.appendChild(el("span", null, leiterName(x)));
+      if (x.gruppe) lab.appendChild(el("span", "lb-gruppe", "· " + x.gruppe));
+      li.appendChild(lab);
+      ul.appendChild(li);
+      var zeile = { abgemeldet: false, cb: cb };
+      zeilen.push(zeile);
+      cb.addEventListener("change", async function () {
+        var da = cb.checked;
+        cb.disabled = true;
+        var r = await sb.rpc("anwesenheit_setzen", { p_programm: id, p_user: x.user_id, p_da: da });
+        cb.disabled = false;
+        if (r.error) { cb.checked = !da; meldung(fehlertext(r.error), "fehler"); return; }
+        li.classList.toggle("da", da);
+        anwesenheitSumme(zeilen);
+      });
+    });
+    if (!zeilen.length) ul.appendChild(el("li", "form-note", "Bei diesem Programm wird niemand erwartet."));
+    abgemeldete.forEach(function (x) {
+      var li = el("li");
+      li.appendChild(el("strong", null, leiterName(x)));
+      if (x.grund) li.appendChild(el("span", "lb-grund-zeile", "Grund: " + x.grund));
+      abm.appendChild(li);
+    });
+    zeige("lb-anw-abm-box", abgemeldete.length > 0);
+    anwesenheitSumme(zeilen);
+
+    var st = res[1].data && res[1].data[0];
+    var zu = !!(st && st.abgeschlossen);
+    $("lb-anw-status").textContent = zu
+      ? "Die Liste ist abgeschlossen (von " + st.von + ", " + datumKurz(String(st.am).slice(0, 10)) + "). Sie zählt in der Auswertung."
+      : "Die Liste ist noch nicht abgeschlossen. Erst abgeschlossene Listen zählen in der Auswertung.";
+    zeige("lb-anw-abschliessen", !zu);
+    zeige("lb-anw-karte", true);
+  }
+
+  async function anwesenheitAbschliessen() {
+    var id = $("lb-anw-programm").value;
+    var btn = $("lb-anw-abschliessen");
+    if (!id) return;
+    beschaeftigt(btn, true);
+    var r = await sb.rpc("anwesenheit_abschliessen", { p_programm: id });
+    beschaeftigt(btn, false);
+    if (r.error) { meldung(fehlertext(r.error), "fehler"); return; }
+    meldung("Die Liste ist abgeschlossen.", "ok");
+    anwesenheitLaden();
+  }
+
+  /* ---------- Auswertung Anwesenheit (nur AL) ---------- */
+
+  function auswertungStart() {
+    var sel = $("lb-ausw-jahr");
+    if (!sel.options.length) {
+      var j = new Date().getFullYear();
+      [j - 1, j, j + 1].forEach(function (y) {
+        var o = el("option", null, String(y)); o.value = String(y); sel.appendChild(o);
+      });
+      sel.value = String(j);
+    }
+    auswertungLaden();
+  }
+
+  async function auswertungLaden() {
+    var jahr = +$("lb-ausw-jahr").value;
+    var res = await Promise.all([
+      sb.rpc("anwesenheit_auswertung", { p_jahr: jahr }),
+      sb.rpc("anwesenheit_fehlt", { p_jahr: jahr }),
+      sb.rpc("anwesenheit_offen", { p_jahr: jahr })
+    ]);
+    if (+$("lb-ausw-jahr").value !== jahr) return;
+    var fehler = res[0].error || res[1].error || res[2].error;
+    if (fehler) { meldung(fehlertext(fehler), "fehler"); return; }
+    var tbody = $("lb-ausw-tabelle").tBodies[0];
+    leeren(tbody);
+    var fehlt = {};
+    res[1].data.forEach(function (x) { (fehlt[x.user_id] = fehlt[x.user_id] || []).push(datumKurz(x.datum) + " " + x.titel); });
+    res[0].data.forEach(function (x) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, anzeigeName(x)));
+      tr.appendChild(el("td", null, x.gruppe || ""));
+      tr.appendChild(el("td", "zahl", String(x.erwartet)));
+      tr.appendChild(el("td", "zahl", String(x.anwesend)));
+      tr.appendChild(el("td", "zahl", String(x.abgemeldet)));
+      tr.appendChild(el("td", "zahl" + (x.ohne_abmeldung ? " lb-zahl-rot" : ""), String(x.ohne_abmeldung)));
+      tr.appendChild(el("td", null, (fehlt[x.user_id] || []).join("; ")));
+      tbody.appendChild(tr);
+    });
+    zeige("lb-ausw-wrap", res[0].data.length > 0);
+    zeige("lb-ausw-leer", res[0].data.length === 0);
+    var offen = $("lb-ausw-offen");
+    var o = res[2].data;
+    if (o.length) {
+      offen.textContent = "Noch nicht abgeschlossen (zählen noch nicht): " +
+        o.map(function (x) { return datumKurz(x.datum) + " " + x.titel; }).join("; ");
+    }
+    offen.hidden = !o.length;
   }
 
   start();
