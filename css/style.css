@@ -101,8 +101,12 @@ p { margin: 0 0 1em; }
 .site-nav a[aria-current="page"] { background: var(--blau); color: #fff; }
 .site-nav a.nav-cta { background: var(--rot); color: #fff; margin-left: .3rem; }
 .site-nav a.nav-cta:hover { background: var(--rot-dunkel); color: #fff; }
+.site-nav a.nav-cta { text-align: center; line-height: 1.2; padding: .4rem 1rem; border-radius: 18px; }
+.site-nav a.nav-cta small { display: block; font-size: .72rem; font-weight: 500; opacity: .92; }
+.header-inner { max-width: 1240px; }
+.site-nav a { padding-left: .5rem; padding-right: .5rem; }
 
-@media (max-width: 1040px) {
+@media (max-width: 1180px) {
   .nav-toggle { display: block; }
   .site-nav {
     display: none; position: absolute; left: 0; right: 0; top: 100%;
