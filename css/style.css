@@ -37,7 +37,7 @@
 
 /* ---------- Dunkle Darstellung ----------
    Gilt automatisch, wenn das Gerät auf «dunkel» steht (und nichts anderes gewählt wurde),
-   oder wenn der Knopf in der Kopfzeile «Dunkel» gewählt hat (html[data-theme="dunkel"]).
+   oder wenn der Schalter in der Fusszeile «Dunkel» gewählt hat (html[data-theme="dunkel"]).
    «Hell» (html[data-theme="hell"]) erzwingt die helle Darstellung.
    Die beiden Blöcke müssen identisch bleiben. Blau und Rot bleiben als volle Flächen
    (Kopf der Seiten, Band, Fusszeile, Knöpfe) unverändert; nur Schrift in Blau und Rot
@@ -164,14 +164,12 @@ p { margin: 0 0 1em; }
 .nav-toggle[aria-expanded="true"] span::before { top: 0; transform: rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span::after { top: 0; transform: rotate(-45deg); }
 
-/* Umschalter Automatisch / Hell / Dunkel (wird von js/theme.js eingefügt) */
+/* Umschalter Automatisch / Hell / Dunkel: unauffällig in der Fusszeile (wird von js/theme.js eingefügt) */
 .theme-toggle {
-  flex: none; width: 46px; height: 46px; padding: 0; cursor: pointer; display: grid; place-items: center;
-  border: 1px solid var(--linie); border-radius: 50%; background: var(--knopf-bg); color: var(--blau-text);
+  display: inline; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: #fff; text-decoration: underline;
 }
-.theme-toggle:hover { background: var(--flaeche); }
-.theme-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle svg .fill { fill: currentColor; stroke: none; }
+.theme-toggle:hover { text-decoration-thickness: 2px; }
 
 .site-nav ul { list-style: none; display: flex; gap: .2rem; margin: 0; padding: 0; align-items: center; }
 .site-nav a {
@@ -194,13 +192,11 @@ p { margin: 0 0 1em; }
 }
 .site-nav a.nav-cta:hover { background: var(--rot-dunkel); color: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(196, 19, 51, .35); }
 .site-nav a.nav-cta small { display: block; font-size: .78rem; font-weight: 500; opacity: .95; white-space: nowrap; }
-.header-inner { max-width: 1320px; }
+.header-inner { max-width: 1240px; }
 .site-nav a { padding-left: .5rem; padding-right: .5rem; }
 
-@media (max-width: 1320px) {
+@media (max-width: 1240px) {
   .nav-toggle { display: block; }
-  .theme-toggle { margin-left: auto; order: 1; }
-  .nav-toggle { order: 2; }
   .site-nav {
     display: none; position: absolute; left: 0; right: 0; top: 100%;
     background: var(--menue-bg); border-bottom: 1px solid var(--linie); box-shadow: var(--schatten);
