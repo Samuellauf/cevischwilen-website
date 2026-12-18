@@ -1,6 +1,6 @@
 # Website Cevi Schönholzerswilen-Wuppenau
 
-Statische Website aus reinem HTML, CSS und JavaScript. Kein Baukasten, keine Datenbank.
+Statische Website aus reinem HTML, CSS und JavaScript. Kein Baukasten. Nur der Leiterbereich (`leiterbereich.html`) nutzt einen externen Dienst (Supabase), siehe `supabase/README.md`.
 Bewusst wartungsarm gehalten.
 
 ## Was im Alltag zu pflegen ist
@@ -10,6 +10,7 @@ Bewusst wartungsarm gehalten.
 | **Termine** | Google-Kalender «Cevi Daten für Teilnehmer/-innen» | laufend, die Website zeigt sie automatisch |
 | **Leiterteam** | `leiterteam.html` | wenn jemand kommt oder geht |
 | **Jahresbeitrag, Zeiten** | Suchen/Ersetzen über alle `.html`-Dateien | selten |
+| **Leiterbereich** | Login, Abmeldungen, Leiterliste: siehe `supabase/README.md` | bei Änderungen im Leiterteam |
 | **conveniat27** | `conveniat.html` (Reiter im Menü, Infoseite, Anmeldelink), Band auf `index.html`, Hinweis auf `anmeldung.html` | bis zum Lager im Sommer 2027 |
 
 Alles andere (Jahreszahl in der Fusszeile, Kalenderansicht) aktualisiert sich selbst.

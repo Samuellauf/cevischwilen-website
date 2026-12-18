@@ -1,0 +1,57 @@
+# Leiterbereich einrichten
+
+Die Webseite selbst liegt auf GitHub Pages und ist öffentlich. Ein sicherer Login braucht deshalb einen
+Dienst, der Passwörter prüft und Daten schützt: **Supabase** (Gratis-Stufe reicht). Die Zugriffsregeln
+erzwingt dessen Datenbank, nicht die Webseite.
+
+## Was die Leiter können
+
+- Sich mit **Vorname.Nachname** und eigenem Passwort anmelden (z. B. `samuel.egli`, Umlaute als ae/oe/ue).
+- Sich von kommenden Programmen **abmelden, immer mit Grund** (Pflichtfeld, mind. 3 Zeichen). Wieder anmelden geht bis zum Programmtag.
+- **AL und Gruppenleitung** sehen zusätzlich die Übersicht «Wer ist abgemeldet?» mit Grund und können Programme eintragen und löschen.
+
+Die Programme trägt die AL/Gruppenleitung im Leiterbereich ein (Tab «Übersicht», unten). Sie kommen nicht aus dem Google-Kalender.
+
+## Einmalige Einrichtung (ca. 20 Minuten)
+
+1. Auf <https://supabase.com> ein Konto erstellen und ein **neues Projekt** anlegen.
+   Region: *Central EU (Zurich)* oder *Frankfurt*. Ein langes Datenbank-Passwort wählen und im Passwort-Manager ablegen.
+2. **SQL Editor → New query**: den ganzen Inhalt von `schema.sql` einfügen und **Run** drücken.
+3. **Authentication → Sign In / Providers**:
+   - **«Allow new users to sign up» ausschalten.** Sonst könnte sich jeder selbst ein Konto erstellen.
+   - Beim Provider *Email*: **Mindestlänge Passwort auf 10** setzen. «Confirm email» spielt keine Rolle, die Konten werden fertig bestätigt angelegt.
+4. **Project Settings → API**: *Project URL* und *Publishable key* (oder *anon key*) kopieren und in
+   `js/leiterbereich-config.js` eintragen. Diese beiden Werte dürfen öffentlich sein.
+   **Den «service_role»- bzw. «secret»-Schlüssel nie ins Repository oder in den Chat legen.**
+5. **Leiter anlegen** (auf dem eigenen Computer, Node.js 18+ nötig):
+   ```bash
+   cd supabase
+   npm install
+   cp leiter.beispiel.csv leiter.csv      # und mit den echten Leitern ausfüllen
+   node leiter-anlegen.mjs leiter.csv --trockenlauf      # prüft nur
+   export SUPABASE_URL="https://xxxx.supabase.co"
+   export SUPABASE_SERVICE_ROLE_KEY="…"                  # Windows PowerShell: $env:SUPABASE_URL="…"
+   node leiter-anlegen.mjs leiter.csv
+   ```
+   Das Skript schreibt für jede Person ein zufälliges **Startpasswort** in `zugangsdaten-<Datum>.csv`.
+   Persönlich weitergeben, die Datei danach löschen. Beim ersten Login muss jede Person ein eigenes Passwort wählen.
+   `leiter.csv` und `zugangsdaten*.csv` stehen in `.gitignore` und kommen nie ins Repository.
+6. Testen: `leiterbereich.html` öffnen, mit einem Konto anmelden, Programm eintragen, abmelden.
+
+## Im Alltag
+
+| Was | Wie |
+|---|---|
+| Passwort vergessen | `node leiter-anlegen.mjs --zuruecksetzen vorname.nachname` gibt ein neues Startpasswort aus |
+| Neue Leiterin | Zeile in `leiter.csv`, Skript erneut ausführen (bestehende Konten werden übersprungen) |
+| Leiter tritt aus | Supabase → Authentication → Users → Konto löschen (Abmeldungen werden mitgelöscht) |
+| Rolle ändern | Supabase → Table Editor → `profiles` → Spalte `rolle` (`leiter`, `gruppenleiter`, `al`) |
+| Alte Programme aufräumen | Befehl am Ende von `schema.sql` |
+
+## Sicherheit in Kürze
+
+- Passwörter speichert Supabase nur als Hash. Weder die Webseite noch dieses Repository enthalten Passwörter oder Daten.
+- Ohne Login sieht und ändert niemand etwas. Leiter sehen nur ihre eigenen Abmeldungen, ihre Rolle können sie nicht ändern.
+- Die Webseite setzt Texte aus der Datenbank nur als reinen Text ein (kein HTML) und hat eine Content-Security-Policy.
+- Es gibt kein Passwort-Zurücksetzen per E-Mail (die internen Adressen `…@leiter.cevischwilen.ch` sind keine Postfächer). Das macht die AL mit dem Skript.
+- Supabase begrenzt Anmeldeversuche automatisch.

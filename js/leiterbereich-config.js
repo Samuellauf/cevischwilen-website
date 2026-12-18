@@ -1,0 +1,11 @@
+/* Verbindung zum Leiterbereich (Supabase).
+   Beide Werte stehen im Supabase-Dashboard unter Project Settings → API.
+   Sie sind öffentlich gedacht: Geschützt sind die Daten durch Login und Zugriffsregeln
+   (supabase/schema.sql), nicht durch Geheimhaltung dieser Werte.
+   NIE hier eintragen: den «service_role»- bzw. «secret»-Schlüssel. */
+window.LEITERBEREICH = {
+  url: "https://DEIN-PROJEKT.supabase.co",
+  anonKey: "DEIN-PUBLISHABLE-ODER-ANON-KEY",
+  // Interne Pseudo-Adresse für den Login mit Vorname.Nachname (es gibt keine Postfächer dazu)
+  emailDomain: "leiter.cevischwilen.ch"
+};

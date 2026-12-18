@@ -1,0 +1,9 @@
+{
+  "name": "cevi-leiterbereich-admin",
+  "private": true,
+  "type": "module",
+  "description": "Hilfsskript zum Anlegen der Leiter-Konten (läuft nur auf dem eigenen Computer)",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1"
+  }
+}
