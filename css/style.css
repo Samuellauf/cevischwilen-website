@@ -329,4 +329,12 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-check input { width: auto; flex: none; transform: scale(1.2); }
 .lb-neu { margin-top: 2.2rem; max-width: 720px; }
 .lb-gruppenwahl { margin-bottom: 1.8rem; max-width: 720px; }
-@media print { .lb-tabs, .lb-leiste .btn-row, .lb-neu, .lb-prog .btn-row { display: none; } }
+.lb-einst { margin-bottom: 1.6rem; max-width: 720px; }
+.lb-einst form { display: grid; gap: 1rem; }
+.lb-einst h3 { margin-top: 0; }
+.lb-tabelle-wrap { margin-top: 1.2rem; overflow-x: auto; border: 1px solid var(--linie); border-radius: 10px; }
+.lb-tabelle { border-collapse: collapse; width: 100%; min-width: 760px; font-size: .95rem; }
+.lb-tabelle th, .lb-tabelle td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--linie); vertical-align: top; overflow-wrap: break-word; }
+.lb-tabelle thead th { background: var(--flaeche); color: var(--blau); position: sticky; top: 0; white-space: nowrap; }
+.lb-tabelle tbody tr:last-child td { border-bottom: 0; }
+@media print { .lb-tabs, .lb-leiste .btn-row, .lb-neu, .lb-prog .btn-row, #lb-liste-export { display: none; } }

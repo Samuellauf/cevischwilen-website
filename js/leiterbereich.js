@@ -1,4 +1,4 @@
-/* Leiterbereich: Login, Abmeldungen, Übersicht für AL und Gruppenleitung.
+/* Leiterbereich: Login, Abmeldungen, Einstellungen, Übersicht und Leiterliste für AL und Gruppenleitung.
    Alle Zugriffsregeln erzwingt die Datenbank (supabase/schema.sql). Dieses Skript ist nur die
    Oberfläche. Texte aus der Datenbank werden ausschliesslich mit textContent eingefügt. */
 (function () {
@@ -9,6 +9,8 @@
   var sb = null;          // Supabase-Client
   var profil = null;      // eigenes Profil
   var istFuehrung = false;
+  var aktuellerTab = "meine";
+  var RollenText = { al: "Abteilungsleitung", gruppenleiter: "Gruppenleitung", leiter: "Leiter/-in" };
 
   /* ---------- Hilfsfunktionen ---------- */
 
@@ -58,6 +60,7 @@
     if (!error) return "Unbekannter Fehler.";
     var code = String(error.code || "");
     var status = error.status;
+    if (code === "P0001" && error.message) return error.message; // eigene, deutsche Meldungen aus schema.sql
     if (code === "23505") return "Du bist für dieses Programm bereits abgemeldet.";
     if (code === "42501" || /row-level security/i.test(error.message || ""))
       return "Das ist nicht erlaubt. Das Programm liegt vielleicht schon in der Vergangenheit.";
@@ -118,26 +121,72 @@
     $("lb-pw-aendern").addEventListener("click", function () { passwortAnsicht(false); });
     $("lb-logout").addEventListener("click", ausloggen);
     $("lb-tab-meine-btn").addEventListener("click", function () { tab("meine"); });
+    $("lb-tab-einstellungen-btn").addEventListener("click", function () { tab("einstellungen"); });
     $("lb-tab-uebersicht-btn").addEventListener("click", function () { tab("uebersicht"); });
+    $("lb-tab-liste-btn").addEventListener("click", function () { tab("liste"); });
+    $("lb-liste-export").addEventListener("click", listeExportieren);
+    $("lb-daten-form").addEventListener("submit", datenSpeichern);
+    $("lb-gruppe-erst-wahl").addEventListener("change", function () {
+      var wahl = this;
+      if (wahl.value) gruppeSetzen(wahl.value, wahl).then(function (ok) { if (!ok) wahl.value = ""; });
+    });
     $("lb-vergangene").addEventListener("change", ladeUebersicht);
     $("lb-neu-form").addEventListener("submit", programmAnlegen);
     $("lb-gruppe-form").addEventListener("submit", gruppeSpeichern);
   }
 
-  async function gruppeSpeichern(e) {
+  function rolleZeile() {
+    return RollenText[profil.rolle] + (profil.gruppe ? " · " + profil.gruppe : "");
+  }
+
+  /* Gruppe speichern (Einstellungen: mit Knopf; erste Wahl: sofort beim Auswählen) */
+  async function gruppeSetzen(neu, steuerelement) {
+    steuerelement.disabled = true;
+    var r = await sb.rpc("gruppe_waehlen", { neue_gruppe: neu || null });
+    steuerelement.disabled = false;
+    if (r.error) { meldung(fehlertext(r.error), "fehler"); return false; }
+    profil.gruppe = neu || null;
+    $("lb-rolle").textContent = rolleZeile();
+    $("lb-gruppe-wahl").value = profil.gruppe || "";
+    zeige("lb-gruppe-erst", !profil.gruppe);
+    meldung(neu ? "Deine Gruppe ist jetzt «" + neu + "»." : "Deine Gruppe ist entfernt.", "ok");
+    if (aktuellerTab === "meine") ladeMeine();
+    if (istFuehrung && aktuellerTab === "uebersicht") ladeUebersicht();
+    return true;
+  }
+
+  function gruppeSpeichern(e) {
     e.preventDefault();
-    var neu = $("lb-gruppe-wahl").value || null;
+    gruppeSetzen($("lb-gruppe-wahl").value, e.target.querySelector("button[type=submit]"));
+  }
+
+  /* ---------- Eigene Daten ---------- */
+
+  var DATEN_FELDER = ["vorname", "nachname", "cevi_name", "email", "telefon", "handy", "strasse", "ort", "geburtsdatum"];
+
+  function datenAnzeigen() {
+    var f = $("lb-daten-form").elements;
+    DATEN_FELDER.forEach(function (k) { f[k].value = profil[k] || ""; });
+  }
+
+  async function datenSpeichern(e) {
+    e.preventDefault();
+    var f = e.target.elements;
     var btn = e.target.querySelector("button[type=submit]");
+    var werte = {};
+    DATEN_FELDER.forEach(function (k) { werte[k] = f[k].value.trim(); });
+    if (werte.vorname.length < 2) { meldung("Bitte gib deinen Vornamen an.", "fehler"); f.vorname.focus(); return; }
     beschaeftigt(btn, true);
-    var r = await sb.rpc("gruppe_waehlen", { neue_gruppe: neu });
+    var r = await sb.rpc("profil_speichern", {
+      p_vorname: werte.vorname, p_nachname: werte.nachname, p_cevi_name: werte.cevi_name,
+      p_email: werte.email, p_telefon: werte.telefon, p_handy: werte.handy,
+      p_strasse: werte.strasse, p_ort: werte.ort, p_geburtsdatum: werte.geburtsdatum || null
+    });
     beschaeftigt(btn, false);
     if (r.error) { meldung(fehlertext(r.error), "fehler"); return; }
-    profil.gruppe = neu;
-    $("lb-rolle").textContent = ({ al: "Abteilungsleitung", gruppenleiter: "Gruppenleitung", leiter: "Leiter/-in" })[profil.rolle] +
-      (profil.gruppe ? " · " + profil.gruppe : "");
-    meldung(neu ? "Deine Gruppe ist jetzt «" + neu + "»." : "Deine Gruppe ist entfernt.", "ok");
-    ladeMeine();
-    if (istFuehrung && !$("lb-tab-uebersicht").hidden) ladeUebersicht();
+    DATEN_FELDER.forEach(function (k) { profil[k] = werte[k] || null; });
+    $("lb-hallo").textContent = "Hallo " + (profil.cevi_name || profil.vorname) + "!";
+    meldung("Deine Daten sind gespeichert.", "ok");
   }
 
   /* ---------- Login ---------- */
@@ -184,30 +233,36 @@
     appZeigen();
   }
 
-  function appZeigen() {
+  function appZeigen(zielTab) {
     var name = profil.cevi_name || profil.vorname;
     $("lb-hallo").textContent = "Hallo " + name + "!";
-    $("lb-rolle").textContent = ({ al: "Abteilungsleitung", gruppenleiter: "Gruppenleitung", leiter: "Leiter/-in" })[profil.rolle] +
-      (profil.gruppe ? " · " + profil.gruppe : "");
+    $("lb-rolle").textContent = rolleZeile();
     $("lb-gruppe-wahl").value = profil.gruppe || "";
-    zeige("lb-tabs", istFuehrung);
+    $("lb-gruppe-erst-wahl").value = "";
+    datenAnzeigen();
+    zeige("lb-tab-uebersicht-btn", istFuehrung);
+    zeige("lb-tab-liste-btn", istFuehrung);
     ansicht("app");
-    tab("meine");
+    tab(zielTab || "meine");
   }
 
   function tab(name) {
-    var meine = name === "meine" || !istFuehrung;
-    zeige("lb-tab-meine", meine);
-    zeige("lb-tab-uebersicht", !meine);
-    $("lb-tab-meine-btn").setAttribute("aria-pressed", meine ? "true" : "false");
-    $("lb-tab-uebersicht-btn").setAttribute("aria-pressed", meine ? "false" : "true");
-    if (meine) ladeMeine(); else ladeUebersicht();
+    if (!istFuehrung && (name === "uebersicht" || name === "liste")) name = "meine";
+    aktuellerTab = name;
+    ["meine", "einstellungen", "uebersicht", "liste"].forEach(function (t) {
+      zeige("lb-tab-" + t, t === name);
+      $("lb-tab-" + t + "-btn").setAttribute("aria-pressed", t === name ? "true" : "false");
+    });
+    if (name === "meine") { zeige("lb-gruppe-erst", !profil.gruppe); ladeMeine(); }
+    else if (name === "uebersicht") ladeUebersicht();
+    else if (name === "liste") ladeListe();
   }
 
   /* ---------- Passwort ---------- */
 
   async function passwortSpeichern(e) {
     e.preventDefault();
+    var erstesPasswort = !profil.pw_gesetzt;
     var a = $("lb-pw-neu").value, b = $("lb-pw-neu2").value;
     if (a.length < 10) { meldung("Das Passwort braucht mindestens 10 Zeichen.", "fehler"); return; }
     if (a !== b) { meldung("Die beiden Passwörter sind nicht gleich.", "fehler"); return; }
@@ -226,7 +281,7 @@
     profil.pw_gesetzt = true;
     $("lb-pw-form").reset();
     meldung("Dein Passwort wurde gespeichert.", "ok");
-    appZeigen();
+    appZeigen(erstesPasswort ? "meine" : "einstellungen");
   }
 
   /* ---------- Meine Abmeldungen ---------- */
@@ -326,6 +381,68 @@
     if (r.error) { meldung(fehlertext(r.error), "fehler"); return; }
     meldung("Du bist wieder angemeldet.", "ok");
     ladeMeine();
+  }
+
+  /* ---------- Leiterliste (AL und Gruppenleitung) ---------- */
+
+  var listeDaten = [];
+
+  function datumKurz(iso) {
+    if (!iso) return "";
+    var t = iso.split("-");
+    return t[2] + "." + t[1] + "." + t[0];
+  }
+
+  function adresse(p) {
+    return [p.strasse, p.ort].filter(Boolean).join(", ");
+  }
+
+  async function ladeListe() {
+    var tbody = $("lb-liste-tabelle").tBodies[0];
+    leeren(tbody);
+    var r = await sb.from("profiles")
+      .select("username,vorname,nachname,cevi_name,rolle,gruppe,email,telefon,handy,strasse,ort,geburtsdatum");
+    if (r.error) { meldung(fehlertext(r.error), "fehler"); return; }
+    listeDaten = r.data.slice().sort(function (a, b) {
+      return (a.cevi_name || a.vorname).localeCompare(b.cevi_name || b.vorname, "de");
+    });
+    listeDaten.forEach(function (p) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, p.cevi_name || ""));
+      tr.appendChild(el("td", null, (p.vorname + " " + (p.nachname || "")).trim()));
+      tr.appendChild(el("td", null, [RollenText[p.rolle], p.gruppe].filter(function (x) { return x && x !== "Leiter/-in"; }).join(" · ")));
+      tr.appendChild(el("td", null, p.handy || p.telefon || ""));
+      tr.appendChild(el("td", null, p.email || ""));
+      tr.appendChild(el("td", null, adresse(p)));
+      tr.appendChild(el("td", null, datumKurz(p.geburtsdatum)));
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* CSV für Excel: Semikolon, UTF-8 mit BOM. Zellen, die Excel als Formel lesen könnte, bekommen ein ' davor. */
+  function csvZelle(wert) {
+    var t = wert == null ? "" : String(wert);
+    if (/^[=+\-@\t\r]/.test(t) && !/^[+\-]?[\d\s()\/.\-]+$/.test(t)) t = "'" + t;
+    return /[;"\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+
+  function listeExportieren() {
+    if (!listeDaten.length) { meldung("Die Liste ist leer oder noch nicht geladen.", "fehler"); return; }
+    var kopf = ["Nachname", "Vorname", "Ceviname", "Email", "Strasse", "Ort", "Telefon", "Handy", "Geburtsdatum", "Rolle", "Gruppe", "Benutzername"];
+    var zeilen = [kopf].concat(listeDaten.map(function (p) {
+      return [p.nachname, p.vorname, p.cevi_name, p.email, p.strasse, p.ort, p.telefon, p.handy,
+        datumKurz(p.geburtsdatum), RollenText[p.rolle], p.gruppe, p.username];
+    }));
+    var text = "\ufeff" + zeilen.map(function (z) { return z.map(csvZelle).join(";"); }).join("\r\n") + "\r\n";
+    var url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "Leiterliste-" + heute() + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    meldung("Die Leiterliste wurde heruntergeladen. Bitte lösche die Datei nach Gebrauch.", "ok");
   }
 
   /* ---------- Übersicht (AL und Gruppenleitung) ---------- */
