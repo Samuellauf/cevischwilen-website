@@ -133,6 +133,16 @@
     $("lb-vergangene").addEventListener("change", ladeUebersicht);
     $("lb-neu-form").addEventListener("submit", programmAnlegen);
     $("lb-gruppe-form").addEventListener("submit", gruppeSpeichern);
+    $("lb-gruppe-aendern").addEventListener("click", function () { gruppeAnsicht(true); $("lb-gruppe-wahl").focus(); });
+  }
+
+  /* Einstellungen: Ist eine Gruppe gewählt, steht nur der Name da. Die Auswahl erscheint erst bei «Gruppe ändern». */
+  function gruppeAnsicht(aendern) {
+    var hat = !!profil.gruppe;
+    $("lb-gruppe-text").textContent = profil.gruppe || "";
+    zeige("lb-gruppe-anzeige", hat && !aendern);
+    zeige("lb-gruppe-form", !hat || aendern);
+    if (!hat || aendern) $("lb-gruppe-wahl").value = profil.gruppe || "";
   }
 
   function rolleZeile() {
@@ -147,7 +157,7 @@
     if (r.error) { meldung(fehlertext(r.error), "fehler"); return false; }
     profil.gruppe = neu || null;
     $("lb-rolle").textContent = rolleZeile();
-    $("lb-gruppe-wahl").value = profil.gruppe || "";
+    gruppeAnsicht(false);
     zeige("lb-gruppe-erst", !profil.gruppe);
     meldung(neu ? "Deine Gruppe ist jetzt «" + neu + "»." : "Deine Gruppe ist entfernt.", "ok");
     if (aktuellerTab === "meine") ladeMeine();
@@ -237,7 +247,7 @@
     var name = profil.cevi_name || profil.vorname;
     $("lb-hallo").textContent = "Hallo " + name + "!";
     $("lb-rolle").textContent = rolleZeile();
-    $("lb-gruppe-wahl").value = profil.gruppe || "";
+    gruppeAnsicht(false);
     $("lb-gruppe-erst-wahl").value = "";
     datenAnzeigen();
     zeige("lb-tab-uebersicht-btn", istFuehrung);
