@@ -37,7 +37,7 @@
 
 /* ---------- Dunkle Darstellung ----------
    Gilt automatisch, wenn das Gerät auf «dunkel» steht (und nichts anderes gewählt wurde),
-   oder wenn der Knopf in der Kopfzeile «Dunkel» gewählt hat (html[data-theme="dunkel"]).
+   oder wenn der Schalter in der Fusszeile «Dunkel» gewählt hat (html[data-theme="dunkel"]).
    «Hell» (html[data-theme="hell"]) erzwingt die helle Darstellung.
    Die beiden Blöcke müssen identisch bleiben. Blau und Rot bleiben als volle Flächen
    (Kopf der Seiten, Band, Fusszeile, Knöpfe) unverändert; nur Schrift in Blau und Rot
@@ -164,14 +164,12 @@ p { margin: 0 0 1em; }
 .nav-toggle[aria-expanded="true"] span::before { top: 0; transform: rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span::after { top: 0; transform: rotate(-45deg); }
 
-/* Umschalter Automatisch / Hell / Dunkel (wird von js/theme.js eingefügt) */
+/* Umschalter Automatisch / Hell / Dunkel: unauffällig in der Fusszeile (wird von js/theme.js eingefügt) */
 .theme-toggle {
-  flex: none; width: 46px; height: 46px; padding: 0; cursor: pointer; display: grid; place-items: center;
-  border: 1px solid var(--linie); border-radius: 50%; background: var(--knopf-bg); color: var(--blau-text);
+  display: inline; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: #fff; text-decoration: underline;
 }
-.theme-toggle:hover { background: var(--flaeche); }
-.theme-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle svg .fill { fill: currentColor; stroke: none; }
+.theme-toggle:hover { text-decoration-thickness: 2px; }
 
 .site-nav ul { list-style: none; display: flex; gap: .2rem; margin: 0; padding: 0; align-items: center; }
 .site-nav a {
@@ -194,13 +192,11 @@ p { margin: 0 0 1em; }
 }
 .site-nav a.nav-cta:hover { background: var(--rot-dunkel); color: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(196, 19, 51, .35); }
 .site-nav a.nav-cta small { display: block; font-size: .78rem; font-weight: 500; opacity: .95; white-space: nowrap; }
-.header-inner { max-width: 1320px; }
+.header-inner { max-width: 1240px; }
 .site-nav a { padding-left: .5rem; padding-right: .5rem; }
 
-@media (max-width: 1320px) {
+@media (max-width: 1240px) {
   .nav-toggle { display: block; }
-  .theme-toggle { margin-left: auto; order: 1; }
-  .nav-toggle { order: 2; }
   .site-nav {
     display: none; position: absolute; left: 0; right: 0; top: 100%;
     background: var(--menue-bg); border-bottom: 1px solid var(--linie); box-shadow: var(--schatten);
@@ -400,7 +396,14 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-tabbtn[aria-pressed="true"] { background: var(--blau); border-color: var(--blau); color: #fff; }
 .lb-liste { display: grid; gap: 1rem; margin-top: 1.2rem; }
 .lb-prog { display: grid; gap: .8rem; justify-items: start; }
-.lb-prog-kopf { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: space-between; align-items: flex-start; width: 100%; }
+/* Kartenkopf: Titel links, Status und Knopf (Abmelden usw.) immer am gleichen Ort rechts oben */
+.lb-prog-kopf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem 1rem; align-items: start; width: 100%; }
+.lb-prog-seite { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; min-width: 10.5rem; }
+.lb-prog-seite .btn { white-space: nowrap; }
+@media (max-width: 560px) {
+  .lb-prog-kopf { grid-template-columns: 1fr; }
+  .lb-prog-seite { flex-direction: row; flex-wrap: wrap; align-items: center; min-width: 0; }
+}
 .lb-prog h3 { margin: 0; }
 .lb-datum { margin: 0 0 .15rem; color: var(--text-leise); font-weight: 600; font-size: .95rem; }
 .lb-prog .tag { margin: 0; }
@@ -409,8 +412,8 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-grund { margin: 0; overflow-wrap: anywhere; }
 .lb-abmeldeform { display: grid; gap: .8rem; width: 100%; max-width: 560px; }
 .lb-abmeldeform textarea { min-height: 5.5rem; }
-.lb-abm-liste { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: .6rem; }
-.lb-abm-liste li { background: var(--flaeche); border-radius: 10px; padding: .7rem 1rem; overflow-wrap: anywhere; }
+.lb-abm-liste, .lb-anw-abm { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: .6rem; }
+.lb-abm-liste li, .lb-anw-abm li { background: var(--flaeche); border-radius: 10px; padding: .7rem 1rem; overflow-wrap: anywhere; }
 .lb-gruppe { color: var(--text-leise); }
 .lb-grund-zeile { display: block; margin-top: .15rem; }
 .lb-check { display: flex; gap: .6rem; align-items: center; font-weight: 500; margin: 0; }
@@ -425,4 +428,47 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-tabelle th, .lb-tabelle td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--linie); vertical-align: top; overflow-wrap: break-word; }
 .lb-tabelle thead th { background: var(--flaeche); color: var(--blau-text); position: sticky; top: 0; white-space: nowrap; }
 .lb-tabelle tbody tr:last-child td { border-bottom: 0; }
-@media print { .lb-tabs, .lb-leiste .btn-row, .lb-neu, .lb-prog .btn-row, #lb-liste-export { display: none; } }
+@media print { .lb-tabs, .lb-leiste .btn-row, .lb-neu, .lb-prog .btn-row, #lb-liste-export, .lb-filter { display: none; } }
+
+/* ---------- Filterknopf (rund) ---------- */
+.lb-werkzeug { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; }
+.lb-werkzeug h2 { margin-bottom: .4em; }
+.lb-filter { position: relative; flex: none; }
+.lb-filterknopf {
+  position: relative; width: 48px; height: 48px; padding: 0; cursor: pointer; display: grid; place-items: center;
+  border: 2px solid var(--blau-text); border-radius: 50%; background: var(--knopf-bg); color: var(--blau-text);
+}
+.lb-filterknopf:hover { background: var(--flaeche); }
+.lb-filterknopf[aria-expanded="true"], .lb-filterknopf.aktiv { background: var(--blau); border-color: var(--blau); color: #fff; }
+.lb-filterknopf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lb-filterzahl {
+  position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px;
+  background: var(--rot); color: #fff; font-size: .78rem; font-weight: 700; line-height: 22px; text-align: center;
+  border: 2px solid var(--hintergrund);
+}
+.lb-filterpanel {
+  position: absolute; right: 0; top: calc(100% + .5rem); z-index: 30; width: min(92vw, 400px);
+  max-height: min(70vh, 560px); overflow: auto; padding: 1.1rem 1.2rem;
+  background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius); box-shadow: 0 8px 28px rgba(0, 0, 0, .22);
+}
+.lb-filterpanel fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; display: grid; gap: .45rem; }
+.lb-filterpanel legend { font-weight: 700; color: var(--blau-text); padding: 0; margin-bottom: .35rem; }
+.lb-filterpanel .lb-check { font-size: .98rem; }
+.lb-filterfuss { display: flex; gap: .6rem; justify-content: space-between; border-top: 1px solid var(--linie); padding-top: .9rem; }
+.lb-filterinfo { margin: -.4rem 0 1rem; }
+.lb-filterinfo button { font: inherit; color: var(--blau-text); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+
+/* ---------- Anwesenheit ---------- */
+.lb-anw-kopf { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin: 1.2rem 0; }
+.lb-anw-kopf > div { flex: 1 1 280px; max-width: 520px; }
+.lb-anw { max-width: 720px; }
+.lb-anw-summe { font-weight: 700; margin: 0 0 .8rem; }
+.lb-anw-liste { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; gap: .5rem; }
+.lb-anw-liste li { background: var(--flaeche); border-radius: 10px; }
+.lb-anw-liste label { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .7rem 1rem; cursor: pointer; font-weight: 600; }
+.lb-anw-liste input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--blau); }
+.lb-anw-liste .lb-gruppe { font-weight: 500; font-size: .92rem; }
+.lb-anw-liste li.da { background: var(--ok-bg); color: var(--ok-text); }
+.lb-anw h3 { margin-top: 1.4rem; font-size: 1.05rem; }
+.lb-zahl-rot { color: var(--rot-text); font-weight: 700; }
+.lb-tabelle td.zahl, .lb-tabelle th.zahl { text-align: right; }
