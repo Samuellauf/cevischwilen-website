@@ -4,8 +4,8 @@
    (supabase/schema.sql), nicht durch Geheimhaltung dieser Werte.
    NIE hier eintragen: den «service_role»- bzw. «secret»-Schlüssel. */
 window.LEITERBEREICH = {
-  url: "https://DEIN-PROJEKT.supabase.co",
-  anonKey: "DEIN-PUBLISHABLE-ODER-ANON-KEY",
+  url: "https://cntarkkcvanzbrkxerfw.supabase.co",
+  anonKey: "sb_publishable_jaCtr6qi56HO5iSlAdlSvw_HCfWsej8",
   // Interne Pseudo-Adresse für den Login mit Vorname.Nachname (es gibt keine Postfächer dazu)
   emailDomain: "leiter.cevischwilen.ch"
 };
