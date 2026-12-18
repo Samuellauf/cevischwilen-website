@@ -6,7 +6,7 @@ erzwingt dessen Datenbank, nicht die Webseite.
 
 ## Was die Leiter können
 
-- Sich mit **Vorname.Nachname** und eigenem Passwort anmelden (z. B. `samuel.egli`, Umlaute als ae/oe/ue).
+- Sich mit **Vorname.Ceviname** und eigenem Passwort anmelden (z. B. `samuel.fumbo`, Umlaute als ae/oe/ue, also `jonas.pakueue`).
 - Sich von kommenden Programmen **abmelden, immer mit Grund** (Pflichtfeld, mind. 3 Zeichen). Wieder anmelden geht bis zum Programmtag.
 - **AL und Gruppenleitung** sehen zusätzlich die Übersicht «Wer ist abgemeldet?» mit Grund und können Programme eintragen und löschen.
 
@@ -42,8 +42,8 @@ Die Programme trägt die AL/Gruppenleitung im Leiterbereich ein (Tab «Übersich
 
 | Was | Wie |
 |---|---|
-| Passwort vergessen | `node leiter-anlegen.mjs --zuruecksetzen vorname.nachname` gibt ein neues Startpasswort aus |
-| Neue Leiterin | Zeile in `leiter.csv`, Skript erneut ausführen (bestehende Konten werden übersprungen) |
+| Passwort vergessen | `node leiter-anlegen.mjs --zuruecksetzen vorname.ceviname` gibt ein neues Startpasswort aus |
+| Neue Leiterin | Zeile in `leiter.csv` (Nachname darf leer sein), Skript erneut ausführen (bestehende Konten werden übersprungen) |
 | Leiter tritt aus | Supabase → Authentication → Users → Konto löschen (Abmeldungen werden mitgelöscht) |
 | Rolle ändern | Supabase → Table Editor → `profiles` → Spalte `rolle` (`leiter`, `gruppenleiter`, `al`) |
 | Alte Programme aufräumen | Befehl am Ende von `schema.sql` |

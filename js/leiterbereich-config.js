@@ -6,6 +6,6 @@
 window.LEITERBEREICH = {
   url: "https://cntarkkcvanzbrkxerfw.supabase.co",
   anonKey: "sb_publishable_jaCtr6qi56HO5iSlAdlSvw_HCfWsej8",
-  // Interne Pseudo-Adresse für den Login mit Vorname.Nachname (es gibt keine Postfächer dazu)
+  // Interne Pseudo-Adresse für den Login mit Vorname.Ceviname (es gibt keine Postfächer dazu)
   emailDomain: "leiter.cevischwilen.ch"
 };

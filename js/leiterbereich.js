@@ -23,7 +23,7 @@
 
   function zeige(id, sichtbar) { $(id).hidden = !sichtbar; }
 
-  /* Benutzername: «Vorname.Nachname», Gross-/Kleinschreibung egal, Umlaute wie im Anlege-Skript */
+  /* Benutzername: «Vorname.Ceviname», Gross-/Kleinschreibung egal, Umlaute wie im Anlege-Skript */
   function benutzername(eingabe) {
     var s = String(eingabe).trim().toLowerCase()
       .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
@@ -344,7 +344,7 @@
 
   function anzeigeName(pr) {
     if (!pr) return "Unbekannt";
-    var n = pr.vorname + " " + pr.nachname;
+    var n = (pr.vorname + " " + (pr.nachname || "")).trim();
     return pr.cevi_name ? pr.cevi_name + " (" + n + ")" : n;
   }
 
