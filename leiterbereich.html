@@ -10,7 +10,7 @@
 <meta name="description" content="Interner Bereich für Leiterinnen und Leiter der Cevi Schönholzerswilen-Wuppenau.">
 <meta name="theme-color" content="#323394">
 <link rel="icon" type="image/png" href="bilder/favicon.png">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
@@ -75,6 +75,23 @@
       </div>
 
       <div id="lb-tab-meine">
+        <div class="card lb-gruppenwahl">
+          <h3>Meine Nachmittagsgruppe</h3>
+          <form id="lb-gruppe-form">
+            <div class="form-row">
+              <div><label for="lb-gruppe-wahl">In welcher Gruppe bist du am Samstagnachmittag?</label>
+                <select id="lb-gruppe-wahl" name="gruppe">
+                  <option value="">Keine / noch nicht gewählt</option>
+                  <option value="Füürlibuebe">Füürlibuebe</option>
+                  <option value="Bad Boys">Bad Boys</option>
+                  <option value="Mädchen (Die Wilden 7)">Mädchen (Die Wilden 7)</option>
+                  <option value="Fröschli">Fröschli</option>
+                </select></div>
+              <div><button class="btn btn-primary btn-klein" type="submit">Gruppe speichern</button></div>
+            </div>
+            <p class="form-note">Danach siehst du auch die Vorbereitungshöcks deiner Gruppe.</p>
+          </form>
+        </div>
         <h2>Kommende Programme</h2>
         <p class="lead">Kannst du an einem Programm nicht dabei sein? Melde dich hier ab und gib den Grund an. Die Abteilungsleitung und die Gruppenleitung sehen deine Abmeldung.</p>
         <div id="lb-programme" class="lb-liste"></div>
@@ -93,6 +110,15 @@
               <div><label for="lb-neu-titel">Titel</label><input id="lb-neu-titel" name="titel" maxlength="120" placeholder="z. B. Alliprogramm" required></div>
             </div>
             <div><label for="lb-neu-text">Kurzbeschreibung (freiwillig)</label><input id="lb-neu-text" name="beschreibung" maxlength="500"></div>
+            <div><label for="lb-neu-sichtbar">Sichtbar für</label>
+              <select id="lb-neu-sichtbar" name="sichtbar">
+                <option value="">Alle Leitenden</option>
+                <option value="al">Nur die AL</option>
+                <option value="Füürlibuebe">Nur Gruppe Füürlibuebe</option>
+                <option value="Bad Boys">Nur Gruppe Bad Boys</option>
+                <option value="Mädchen (Die Wilden 7)">Nur Gruppe Mädchen (Die Wilden 7)</option>
+                <option value="Fröschli">Nur Gruppe Fröschli</option>
+              </select></div>
             <div><button class="btn btn-primary btn-klein" type="submit">Programm eintragen</button></div>
           </form>
         </div>
@@ -148,6 +174,6 @@
 <script src="js/main.js?v=7"></script>
 <script src="js/leiterbereich-config.js?v=1"></script>
 <script src="js/vendor/supabase.js?v=2.120.1"></script>
-<script src="js/leiterbereich.js?v=2"></script>
+<script src="js/leiterbereich.js?v=3"></script>
 </body>
 </html>

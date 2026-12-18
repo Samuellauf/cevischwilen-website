@@ -121,6 +121,23 @@
     $("lb-tab-uebersicht-btn").addEventListener("click", function () { tab("uebersicht"); });
     $("lb-vergangene").addEventListener("change", ladeUebersicht);
     $("lb-neu-form").addEventListener("submit", programmAnlegen);
+    $("lb-gruppe-form").addEventListener("submit", gruppeSpeichern);
+  }
+
+  async function gruppeSpeichern(e) {
+    e.preventDefault();
+    var neu = $("lb-gruppe-wahl").value || null;
+    var btn = e.target.querySelector("button[type=submit]");
+    beschaeftigt(btn, true);
+    var r = await sb.rpc("gruppe_waehlen", { neue_gruppe: neu });
+    beschaeftigt(btn, false);
+    if (r.error) { meldung(fehlertext(r.error), "fehler"); return; }
+    profil.gruppe = neu;
+    $("lb-rolle").textContent = ({ al: "Abteilungsleitung", gruppenleiter: "Gruppenleitung", leiter: "Leiter/-in" })[profil.rolle] +
+      (profil.gruppe ? " · " + profil.gruppe : "");
+    meldung(neu ? "Deine Gruppe ist jetzt «" + neu + "»." : "Deine Gruppe ist entfernt.", "ok");
+    ladeMeine();
+    if (istFuehrung && !$("lb-tab-uebersicht").hidden) ladeUebersicht();
   }
 
   /* ---------- Login ---------- */
@@ -172,6 +189,7 @@
     $("lb-hallo").textContent = "Hallo " + name + "!";
     $("lb-rolle").textContent = ({ al: "Abteilungsleitung", gruppenleiter: "Gruppenleitung", leiter: "Leiter/-in" })[profil.rolle] +
       (profil.gruppe ? " · " + profil.gruppe : "");
+    $("lb-gruppe-wahl").value = profil.gruppe || "";
     zeige("lb-tabs", istFuehrung);
     ansicht("app");
     tab("meine");
@@ -218,7 +236,7 @@
     leeren(box);
     box.appendChild(el("p", "form-note", "Lade Programme …"));
     var results = await Promise.all([
-      sb.from("programme").select("id,datum,titel,beschreibung").gte("datum", heute()).order("datum"),
+      sb.from("programme").select("id,datum,titel,beschreibung,sichtbar_fuer").gte("datum", heute()).order("datum"),
       sb.from("abmeldungen").select("id,programm_id,grund").eq("user_id", profil.id)
     ]);
     var progs = results[0], mine = results[1];
@@ -241,6 +259,7 @@
     titel.appendChild(el("h3", null, p.titel));
     kopf.appendChild(titel);
     if (abm) kopf.appendChild(el("span", "tag lb-tag-abm", "Abgemeldet"));
+    else if (p.sichtbar_fuer) kopf.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
     karte.appendChild(kopf);
     if (p.beschreibung) karte.appendChild(el("p", "form-note", p.beschreibung));
 
@@ -316,7 +335,7 @@
     leeren(box);
     box.appendChild(el("p", "form-note", "Lade Übersicht …"));
     var alle = $("lb-vergangene").checked;
-    var q = sb.from("programme").select("id,datum,titel,beschreibung").order("datum", { ascending: !alle });
+    var q = sb.from("programme").select("id,datum,titel,beschreibung,sichtbar_fuer").order("datum", { ascending: !alle });
     q = alle ? q.lt("datum", heute()).gte("datum", vorTagen(180)) : q.gte("datum", heute());
     var progs = await q;
     if (progs.error) { leeren(box); meldung(fehlertext(progs.error), "fehler"); return; }
@@ -335,6 +354,10 @@
     var nach = {};
     abm.data.forEach(function (a) { (nach[a.programm_id] = nach[a.programm_id] || []).push(a); });
     progs.data.forEach(function (p) { box.appendChild(uebersichtKarte(p, nach[p.id] || [])); });
+  }
+
+  function sichtbarText(s) {
+    return s === "al" ? "Nur AL" : "Nur " + s;
   }
 
   function vorTagen(n) {
@@ -357,6 +380,7 @@
     kopf.appendChild(titel);
     kopf.appendChild(el("span", "tag" + (liste.length ? " lb-tag-abm" : ""),
       liste.length === 0 ? "Keine Abmeldungen" : liste.length === 1 ? "1 Abmeldung" : liste.length + " Abmeldungen"));
+    if (p.sichtbar_fuer) kopf.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
     karte.appendChild(kopf);
 
     if (liste.length) {
@@ -395,10 +419,11 @@
     e.preventDefault();
     var f = e.target.elements;
     var datum = f.datum.value, titel = f.titel.value.trim(), text = f.beschreibung.value.trim();
+    var sichtbar = f.sichtbar.value || null;
     if (!datum || titel.length < 2) { meldung("Bitte Datum und Titel angeben.", "fehler"); return; }
     var btn = e.target.querySelector("button[type=submit]");
     beschaeftigt(btn, true);
-    var r = await sb.from("programme").insert({ datum: datum, titel: titel, beschreibung: text || null });
+    var r = await sb.from("programme").insert({ datum: datum, titel: titel, beschreibung: text || null, sichtbar_fuer: sichtbar });
     beschaeftigt(btn, false);
     if (r.error) { meldung(fehlertext(r.error), "fehler"); return; }
     e.target.reset();
