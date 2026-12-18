@@ -246,7 +246,7 @@ p { margin: 0 0 1em; }
 form { display: grid; gap: 1rem; }
 .form-row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 label { font-weight: 600; display: block; margin-bottom: .3rem; }
-input, textarea {
+input, textarea, select {
   width: 100%; padding: .75rem .9rem; border: 1px solid #a9a9a4; border-radius: 10px;
   font: inherit; background: #fff; color: var(--text);
 }
@@ -318,4 +318,5 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-check { display: flex; gap: .6rem; align-items: center; font-weight: 500; margin: 0; }
 .lb-check input { width: auto; flex: none; transform: scale(1.2); }
 .lb-neu { margin-top: 2.2rem; max-width: 720px; }
+.lb-gruppenwahl { margin-bottom: 1.8rem; max-width: 720px; }
 @media print { .lb-tabs, .lb-leiste .btn-row, .lb-neu, .lb-prog .btn-row { display: none; } }
