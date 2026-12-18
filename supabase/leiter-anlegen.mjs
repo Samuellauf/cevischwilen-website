@@ -5,7 +5,7 @@
 
    Konten anlegen:     node leiter-anlegen.mjs leiter.csv
    Nur prüfen:         node leiter-anlegen.mjs leiter.csv --trockenlauf
-   Passwort zurück:    node leiter-anlegen.mjs --zuruecksetzen vorname.nachname
+   Passwort zurück:    node leiter-anlegen.mjs --zuruecksetzen vorname.ceviname
 
    Vorher:  npm install            (einmalig, im Ordner supabase/)
             export SUPABASE_URL="https://xxxx.supabase.co"
@@ -24,7 +24,7 @@ function slug(s) {
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
 }
-const benutzername = (v, n) => slug(v) + "." + slug(n);
+const benutzername = (vorname, ceviname) => slug(vorname) + "." + slug(ceviname); // z. B. samuel.fumbo
 const emailFuer = (u) => u + "@" + EMAIL_DOMAIN;
 
 function startpasswort(laenge = 12) {
@@ -42,12 +42,12 @@ function csvLesen(datei) {
   return zeilen.map((z, i) => {
     const [vorname, nachname, cevi_name, rolle, gruppe] = z.split(";").map((s) => (s ?? "").trim());
     const nr = i + 2;
-    if (!vorname || !nachname) throw new Error(`Zeile ${nr}: Vorname und Nachname sind Pflicht`);
+    if (!vorname || !cevi_name) throw new Error(`Zeile ${nr}: Vorname und Cevi-Name sind Pflicht (Nachname ist freiwillig)`);
     if (!ROLLEN.includes(rolle)) throw new Error(`Zeile ${nr}: rolle muss ${ROLLEN.join(", ")} sein (war: «${rolle}»)`);
-    const username = benutzername(vorname, nachname);
+    const username = benutzername(vorname, cevi_name);
     if (gesehen.has(username)) throw new Error(`Zeile ${nr}: Benutzername ${username} kommt doppelt vor`);
     gesehen.add(username);
-    return { username, vorname, nachname, cevi_name: cevi_name || null, rolle, gruppe: gruppe || null };
+    return { username, vorname, nachname: nachname || null, cevi_name, rolle, gruppe: gruppe || null };
   });
 }
 
@@ -108,7 +108,7 @@ const args = process.argv.slice(2);
 try {
   if (args[0] === "--zuruecksetzen" && args[1]) await zuruecksetzen(args[1]);
   else if (args[0] && !args[0].startsWith("--")) await anlegen(args[0], args.includes("--trockenlauf"));
-  else console.log("Aufruf:\n  node leiter-anlegen.mjs leiter.csv [--trockenlauf]\n  node leiter-anlegen.mjs --zuruecksetzen vorname.nachname");
+  else console.log("Aufruf:\n  node leiter-anlegen.mjs leiter.csv [--trockenlauf]\n  node leiter-anlegen.mjs --zuruecksetzen vorname.ceviname");
 } catch (e) {
   console.error("Fehler: " + e.message);
   process.exit(1);

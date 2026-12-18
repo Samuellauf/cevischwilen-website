@@ -15,7 +15,7 @@ create table if not exists public.profiles (
   id          uuid primary key references auth.users (id) on delete cascade,
   username    text not null unique check (username = lower(username)),
   vorname     text not null,
-  nachname    text not null,
+  nachname    text,                -- freiwillig; der Login läuft über Vorname.Ceviname
   cevi_name   text,
   rolle       text not null default 'leiter'
               check (rolle in ('leiter', 'gruppenleiter', 'al')),
@@ -23,6 +23,9 @@ create table if not exists public.profiles (
   pw_gesetzt  boolean not null default false,
   created_at  timestamptz not null default now()
 );
+
+-- Bestehende Datenbanken: Nachname ist nicht mehr Pflicht
+alter table public.profiles alter column nachname drop not null;
 
 create table if not exists public.programme (
   id           uuid primary key default gen_random_uuid(),
