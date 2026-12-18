@@ -1,0 +1,25 @@
+# Hält das Gratis-Projekt bei Supabase wach (Pause nach ca. 7 Tagen ohne Aktivität).
+# Ruft einmal pro Woche die harmlose Datenbankfunktion public.ping() auf.
+# Der «publishable key» ist öffentlich vorgesehen (steht auch in js/leiterbereich-config.js).
+name: Supabase wachhalten
+
+on:
+  schedule:
+    - cron: "17 5 * * 1,4"   # montags und donnerstags, 05:17 UTC
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping senden
+        run: |
+          set -euo pipefail
+          antwort=$(curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 10 \
+            -X POST "https://cntarkkcvanzbrkxerfw.supabase.co/rest/v1/rpc/ping" \
+            -H "apikey: sb_publishable_jaCtr6qi56HO5iSlAdlSvw_HCfWsej8" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "Antwort: $antwort"

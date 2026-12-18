@@ -267,6 +267,17 @@ create policy abmeldungen_loeschen on public.abmeldungen for delete to authentic
                 where p.id = programm_id and p.datum >= (select public.heute_ch()))
   );
 
+-- ---------- Wach-Ping (gegen die Pause des Gratis-Projekts) ---------------
+-- Supabase pausiert Gratis-Projekte nach ca. 7 Tagen ohne Aktivität. Eine GitHub-Action
+-- (.github/workflows/supabase-wachhalten.yml) ruft diese Funktion wöchentlich auf.
+-- Sie liest nichts aus den Tabellen und gibt nur die Serverzeit zurück.
+create or replace function public.ping()
+returns timestamptz
+language sql stable security definer set search_path = ''
+as $$ select now(); $$;
+revoke all on function public.ping() from public;
+grant execute on function public.ping() to anon, authenticated;
+
 -- ---------- Aufräumen (bei Bedarf von Hand ausführen) ---------------------
 -- Löscht Programme (samt Abmeldungen), die über ein Jahr zurückliegen:
 --   delete from public.programme where datum < public.heute_ch() - interval '1 year';
