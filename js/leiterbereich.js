@@ -121,12 +121,12 @@
     $("lb-pw-abbrechen").addEventListener("click", function () { ansicht("app"); });
     $("lb-pw-aendern").addEventListener("click", function () { passwortAnsicht(false); });
     $("lb-logout").addEventListener("click", ausloggen);
-    $("lb-tab-meine-btn").addEventListener("click", function () { tab("meine"); });
-    $("lb-tab-anwesenheit-btn").addEventListener("click", function () { tab("anwesenheit"); });
-    $("lb-tab-einstellungen-btn").addEventListener("click", function () { tab("einstellungen"); });
-    $("lb-tab-uebersicht-btn").addEventListener("click", function () { tab("uebersicht"); });
-    $("lb-tab-liste-btn").addEventListener("click", function () { tab("liste"); });
-    $("lb-tab-auswertung-btn").addEventListener("click", function () { tab("auswertung"); });
+    $("lb-tab-meine-btn").addEventListener("click", function () { meldung(""); tab("meine"); });
+    $("lb-tab-anwesenheit-btn").addEventListener("click", function () { meldung(""); tab("anwesenheit"); });
+    $("lb-tab-einstellungen-btn").addEventListener("click", function () { meldung(""); tab("einstellungen"); });
+    $("lb-tab-uebersicht-btn").addEventListener("click", function () { meldung(""); tab("uebersicht"); });
+    $("lb-tab-liste-btn").addEventListener("click", function () { meldung(""); tab("liste"); });
+    $("lb-tab-auswertung-btn").addEventListener("click", function () { meldung(""); tab("auswertung"); });
     $("lb-anw-programm").addEventListener("change", anwesenheitLaden);
     $("lb-anw-neu").addEventListener("click", anwesenheitLaden);
     $("lb-anw-abschliessen").addEventListener("click", anwesenheitAbschliessen);
@@ -358,10 +358,8 @@
     titel.appendChild(el("p", "lb-datum", datumText(p.datum)));
     titel.appendChild(el("h3", null, p.titel));
     kopf.appendChild(titel);
-    /* Rechts oben, immer am gleichen Ort: Status, darunter der Knopf */
+    /* Rechts oben, immer am gleichen Ort: zuerst der Knopf (Abmelden usw.), darunter Status und Zielgruppe */
     var seite = el("div", "lb-prog-seite");
-    if (abm) seite.appendChild(el("span", "tag lb-tag-abm", "Abgemeldet"));
-    else if (p.sichtbar_fuer) seite.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
     kopf.appendChild(seite);
     karte.appendChild(kopf);
     if (p.beschreibung) karte.appendChild(el("p", "form-note", p.beschreibung));
@@ -388,6 +386,8 @@
       seite.appendChild(oeffnen);
       karte.appendChild(form);
     }
+    if (abm) seite.appendChild(el("span", "tag lb-tag-abm", "Abgemeldet"));
+    else if (p.sichtbar_fuer) seite.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
     return karte;
   }
 
@@ -970,11 +970,11 @@
     res[0].data.forEach(function (x) {
       var tr = el("tr");
       tr.appendChild(el("td", null, anzeigeName(x)));
+      tr.appendChild(el("td", "zahl" + (x.ohne_abmeldung ? " lb-zahl-rot" : ""), String(x.ohne_abmeldung)));
       tr.appendChild(el("td", null, x.gruppe || ""));
       tr.appendChild(el("td", "zahl", String(x.erwartet)));
       tr.appendChild(el("td", "zahl", String(x.anwesend)));
       tr.appendChild(el("td", "zahl", String(x.abgemeldet)));
-      tr.appendChild(el("td", "zahl" + (x.ohne_abmeldung ? " lb-zahl-rot" : ""), String(x.ohne_abmeldung)));
       tr.appendChild(el("td", null, (fehlt[x.user_id] || []).join("; ")));
       tbody.appendChild(tr);
     });

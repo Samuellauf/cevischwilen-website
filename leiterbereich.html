@@ -10,7 +10,7 @@
 <meta name="description" content="Interner Bereich für Leiterinnen und Leiter der Cevi Schönholzerswilen-Wuppenau.">
 <meta name="theme-color" content="#323394">
 <link rel="icon" type="image/png" href="bilder/favicon.png">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 <script src="js/theme.js?v=3"></script>
 </head>
 <body>
@@ -73,9 +73,9 @@
         <button id="lb-tab-meine-btn" class="lb-tabbtn" type="button" aria-pressed="true">Meine Abmeldungen</button>
         <button id="lb-tab-anwesenheit-btn" class="lb-tabbtn" type="button" aria-pressed="false">Anwesenheit</button>
         <button id="lb-tab-einstellungen-btn" class="lb-tabbtn" type="button" aria-pressed="false">Einstellungen</button>
-        <button id="lb-tab-uebersicht-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Übersicht aller Abmeldungen</button>
+        <button id="lb-tab-uebersicht-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Alle Abmeldungen</button>
         <button id="lb-tab-liste-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Leiterliste</button>
-        <button id="lb-tab-auswertung-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Auswertung Anwesenheit</button>
+        <button id="lb-tab-auswertung-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Auswertung</button>
       </div>
 
       <div id="lb-tab-meine">
@@ -121,7 +121,7 @@
 
       <div id="lb-tab-auswertung" hidden>
         <h2>Auswertung Anwesenheit</h2>
-        <p class="lead">Wer hat wie oft ohne Abmeldung gefehlt? Gezählt werden nur Programme, deren Anwesenheitsliste abgeschlossen wurde. Als erwartet gilt, wer das Programm sehen darf (Gruppen-Höcks: die Leitenden der Gruppe, Al-Höcks: die AL). Die Gruppe ist die jetzige Gruppe der Person.</p>
+        <p class="lead">Wer hat wie oft ohne Abmeldung gefehlt? Gezählt werden nur Programme, deren Anwesenheitsliste abgeschlossen wurde. Als erwartet gilt, wer das Programm sehen darf (Gruppen-Höcks: die Leitenden der Gruppe, AL-Höcks: die AL). Die Gruppe ist die jetzige Gruppe der Person.</p>
         <div class="lb-anw-kopf">
           <div><label for="lb-ausw-jahr">Jahr</label><select id="lb-ausw-jahr"></select></div>
         </div>
@@ -129,7 +129,7 @@
         <div id="lb-ausw-leer" class="hinweis" hidden>In diesem Jahr gibt es noch keine abgeschlossenen Anwesenheitslisten.</div>
         <div class="lb-tabelle-wrap" id="lb-ausw-wrap" tabindex="0" role="region" aria-label="Auswertung Anwesenheit" hidden>
           <table class="lb-tabelle" id="lb-ausw-tabelle">
-            <thead><tr><th scope="col">Leiter/-in</th><th scope="col">Gruppe</th><th scope="col">Erwartet</th><th scope="col">Anwesend</th><th scope="col">Abgemeldet</th><th scope="col">Ohne Abmeldung gefehlt</th><th scope="col">Fehlte am</th></tr></thead>
+            <thead><tr><th scope="col">Leiter/-in</th><th scope="col" class="zahl">Ohne Abmeldung gefehlt</th><th scope="col">Gruppe</th><th scope="col" class="zahl">Erwartet</th><th scope="col" class="zahl">Anwesend</th><th scope="col" class="zahl">Abgemeldet</th><th scope="col">Fehlte am</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -178,9 +178,9 @@
             </div>
             <div class="form-row">
               <div><label for="lb-d-telefon">Telefon (Festnetz, freiwillig)</label><input id="lb-d-telefon" name="telefon" type="tel" maxlength="40"></div>
-              <div><label for="lb-d-strasse">Strasse und Nummer</label><input id="lb-d-strasse" name="strasse" maxlength="100" autocomplete="street-address"></div>
+              <div><label for="lb-d-strasse">Strasse und Nummer</label><input id="lb-d-strasse" name="strasse" maxlength="100" autocomplete="address-line1"></div>
             </div>
-            <div><label for="lb-d-ort">PLZ und Ort</label><input id="lb-d-ort" name="ort" maxlength="100" autocomplete="postal-code"></div>
+            <div><label for="lb-d-ort">PLZ und Ort</label><input id="lb-d-ort" name="ort" maxlength="100"></div>
             <div><button class="btn btn-primary btn-klein" type="submit">Daten speichern</button></div>
             <p class="form-note">Dein Benutzername bleibt gleich, auch wenn du deinen Namen oder Cevinamen änderst.</p>
           </form>
@@ -283,6 +283,6 @@
 <script src="js/main.js?v=7"></script>
 <script src="js/leiterbereich-config.js?v=1"></script>
 <script src="js/vendor/supabase.js?v=2.120.1"></script>
-<script src="js/leiterbereich.js?v=6"></script>
+<script src="js/leiterbereich.js?v=7"></script>
 </body>
 </html>
