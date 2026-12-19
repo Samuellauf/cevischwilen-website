@@ -48,6 +48,7 @@ Die Programme trägt die AL/Gruppenleitung im Leiterbereich ein (Tab «Übersich
 | Neue Leiterin | Zeile in `leiter.csv` (Nachname darf leer sein), Skript erneut ausführen (bestehende Konten werden übersprungen) |
 | Leiter tritt aus | Supabase → Authentication → Users → Konto löschen (Abmeldungen werden mitgelöscht) |
 | Rolle ändern | Supabase → Table Editor → `profiles` → Spalte `rolle` (`leiter`, `gruppenleiter`, `al`) |
+| Link zum Formular für neue Eltern | Tabelle `einstellungen` (`supabase/einstellungen.sql`, Block am Ende), nur für eingeloggte Leitende lesbar |
 | Alte Programme aufräumen | Befehl am Ende von `schema.sql` |
 
 ## Sicherheit in Kürze
