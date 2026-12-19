@@ -213,11 +213,18 @@ p { margin: 0 0 1em; }
 /* ---------- Hero ---------- */
 .hero {
   color: #fff;
+  /* ruhiges Titelbild: weich gezeichneter Ausschnitt mit dem Feuer rechts; links fast einfarbig blau, damit der Text ruhig steht */
   background:
-    linear-gradient(90deg, rgba(50, 51, 148, .9) 0%, rgba(50, 51, 148, .72) 45%, rgba(50, 51, 148, .3) 100%),
-    url("../bilder/header.jpg") center / cover no-repeat,
+    linear-gradient(90deg, rgba(50, 51, 148, .92) 0%, rgba(50, 51, 148, .9) 62%, rgba(50, 51, 148, .5) 82%, rgba(50, 51, 148, .06) 100%),
+    url("../bilder/titelbild.jpg") 70% center / cover no-repeat,
     #323394;
   padding: clamp(3.5rem, 12vw, 7.5rem) 0;
+}
+/* mittlere Breiten: Text geht über fast die ganze Breite, darum gleichmässig abgedunkelt */
+@media (max-width: 1199px) {
+  .hero { background:
+    linear-gradient(rgba(50, 51, 148, .76), rgba(50, 51, 148, .76)),
+    url("../bilder/titelbild.jpg") 68% center / cover no-repeat, #323394; }
 }
 .hero h1 { color: #fff; margin-bottom: .4em; }
 .hero p { font-size: clamp(1.05rem, 2.5vw, 1.3rem); max-width: 40rem; margin-bottom: 1.6rem; }
@@ -226,8 +233,10 @@ p { margin: 0 0 1em; }
 .page-head p { margin: 0; max-width: 44rem; opacity: .92; font-size: 1.1rem; }
 
 .hero .hero-badge {
-  display: inline-block; background: #fff; color: var(--blau); font-weight: 700;
-  font-size: 1.05rem; border-radius: 999px; padding: .5rem 1.1rem; margin-bottom: 1.4rem; max-width: none;
+  /* schlichter Hinweistext mit Farbstrich, bewusst kein Button */
+  display: inline-block; color: #fff; font-weight: 600; font-size: 1.05rem;
+  border-left: 3px solid var(--rot, #c8102e); border-left-color: #ff8da0;
+  padding: .1rem 0 .1rem .8rem; margin-bottom: 1.6rem; max-width: none;
 }
 .schnuppern { border-left: 6px solid var(--rot); align-self: start; }
 
@@ -310,7 +319,7 @@ p { margin: 0 0 1em; }
   .fotos { grid-template-columns: repeat(2, 1fr); }
   .hero { background:
     linear-gradient(rgba(50, 51, 148, .72), rgba(50, 51, 148, .72)),
-    url("../bilder/header.jpg") center / cover no-repeat, #323394; }
+    url("../bilder/titelbild.jpg") 66% center / cover no-repeat, #323394; }
 }
 
 /* ---------- Kalender ---------- */
