@@ -59,6 +59,117 @@
     if (!isNaN(bis) && new Date() > bis) el.remove();
   });
 
+
+  /* ---- "Neu dabei?": Klick öffnet ein Fenster mit dem nächsten Cevinachmittag ----
+     Termine von Hand aus dem Cevi-Kalender übernommen (Stand 19.12.2026).
+     Format: [Datum, Beginn, Schluss, Name, Treffpunkt (leer = Begegnungsraum)] */
+  var BEGEGNUNG = "Begegnungsraum Schönholzerswilen";
+  var NACHMITTAGE = [
+    ["2027-01-09", "13:45", "17:00", "Gruppenprogramm"],
+    ["2027-01-23", "13:45", "17:00", "Alliprogramm"],
+    ["2027-02-20", "13:45", "17:00", "Gruppenprogramm"],
+    ["2027-03-13", "13:45", "17:00", "Alliprogramm"],
+    ["2027-04-17", "13:45", "17:00", "Gruppenprogramm"],
+    ["2027-05-01", "13:45", "17:00", "Alliprogramm"],
+    ["2027-05-22", "13:45", "17:00", "Gruppenprogramm"],
+    ["2027-06-05", "13:45", "17:00", "Alliprogramm"],
+    ["2027-06-19", "13:45", "17:00", "Gruppenprogramm"],
+    ["2027-07-03", "13:45", "17:00", "Badiprogramm", "Freibad Weinfelden, vor der Badi"],
+    ["2027-08-28", "13:45", "17:00", "Alliprogramm"],
+    ["2027-09-11", "13:45", "17:00", "CEVI-Tag mit Fröschli"],
+    ["2027-09-25", "13:45", "17:00", "Alliprogramm"],
+    ["2027-11-06", "13:45", "17:00", "Gruppenprogramm"],
+    ["2027-11-20", "13:45", "17:00", "Alliprogramm"]
+  ];
+  var TAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+  var MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+  function naechsterNachmittag() {
+    var n = new Date();
+    var heute = n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2) + "-" + ("0" + n.getDate()).slice(-2);
+    for (var i = 0; i < NACHMITTAGE.length; i++) if (NACHMITTAGE[i][0] >= heute) return NACHMITTAGE[i];
+    return null;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  /* Seite "Neu dabei?": nächsten Nachmittag einsetzen (ohne JavaScript bleibt der Standardtext) */
+  (function () {
+    var nt = naechsterNachmittag();
+    var d = document.querySelector("[data-naechster=datum]");
+    var z = document.querySelector("[data-naechster=zeit]");
+    if (!nt || !d || !z) return;
+    var dt = new Date(nt[0] + "T12:00:00");
+    d.innerHTML = "";
+    d.appendChild(el("strong", "", TAGE[dt.getDay()] + ", " + dt.getDate() + ". " + MONATE[dt.getMonth()] + " " + dt.getFullYear()));
+    z.textContent = nt[1] + " – " + nt[2] + " Uhr · " + nt[3] + " · " + (nt[4] || BEGEGNUNG);
+  })();
+
+  /* Infoformular: öffnet das E-Mail-Programm mit ausgefüllter Nachricht */
+  var info = document.getElementById("infoformular");
+  if (info) {
+    info.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = info.elements;
+      var text = "Bitte schickt mir die Infos zum Cevi.\n\nName: " + f.name.value + "\nHandynummer oder E-Mail: " + f.kontakt.value;
+      window.location.href = "mailto:" + info.dataset.u + "@" + info.dataset.d +
+        "?subject=" + encodeURIComponent("Infos für neue Familie (cevischwilen.ch)") + "&body=" + encodeURIComponent(text);
+      var ok = document.getElementById("info-ok");
+      if (ok) ok.hidden = false;
+    });
+  }
+
+  var cta = document.querySelector("a.nav-cta");
+  if (cta && typeof HTMLDialogElement === "function") {
+    var dlg = null;
+    var bauen = function () {
+      var t = naechsterNachmittag();
+      var d = el("dialog", "termin-popup");
+      d.setAttribute("aria-labelledby", "tp-titel");
+      var in_ = el("div", "tp-inner");
+      var h = el("h2", "", "Neu dabei? Schnupper einfach vorbei!");
+      h.id = "tp-titel";
+      in_.appendChild(h);
+      if (t) {
+        var dt = new Date(t[0] + "T12:00:00");
+        in_.appendChild(el("p", "tp-label", "Der nächste Cevinachmittag"));
+        in_.appendChild(el("p", "tp-datum", TAGE[dt.getDay()] + ", " + dt.getDate() + ". " + MONATE[dt.getMonth()] + " " + dt.getFullYear()));
+        in_.appendChild(el("p", "tp-zeit", t[1] + " – " + t[2] + " Uhr · " + t[3] + " · " + (t[4] || BEGEGNUNG)));
+      } else {
+        in_.appendChild(el("p", "tp-label", "Die nächsten Termine findest du im Kalender."));
+      }
+      in_.appendChild(el("p", "tp-hinweis", "Keine Anmeldung nötig: Dein Kind kommt einfach vorbei."));
+      var row = el("div", "btn-row");
+      var weiter = el("a", "btn btn-primary", "So geht es weiter");
+      weiter.href = cta.getAttribute("href");
+      var alle = el("a", "btn btn-outline", "Alle Termine");
+      alle.href = cta.getAttribute("href").replace(/[^\/]*$/, "") + "daten-und-orte.html";
+      var zu = el("button", "btn btn-outline", "Schliessen");
+      zu.type = "button";
+      zu.addEventListener("click", function () { d.close(); });
+      row.appendChild(weiter); row.appendChild(alle); row.appendChild(zu);
+      in_.appendChild(row);
+      d.appendChild(in_);
+      d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+      document.body.appendChild(d);
+      return d;
+    };
+    cta.addEventListener("click", function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      if (typeof document.createElement("dialog").showModal !== "function") return;
+      e.preventDefault();
+      if (nav) nav.classList.remove("open");
+      if (toggle) toggle.setAttribute("aria-expanded", "false");
+      if (!dlg) dlg = bauen();
+      dlg.showModal();
+    });
+  }
+
   /* ---- Jahr in der Fusszeile ---- */
   var j = document.getElementById("jahr");
   if (j) j.textContent = new Date().getFullYear();
