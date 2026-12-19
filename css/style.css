@@ -153,7 +153,7 @@ p { margin: 0 0 1em; }
   text-decoration: none; color: var(--blau-text); font-weight: 700;
   line-height: 1.15;
 }
-.brand img { width: 46px; height: 48px; border-radius: 6px; }
+.brand img { width: 48px; height: 48px; border-radius: 50%; }
 .brand small { display: block; font-weight: 500; font-size: .8rem; color: var(--text-leise); }
 
 .nav-toggle {
@@ -535,3 +535,17 @@ textarea { min-height: 9rem; resize: vertical; }
 .seite-c27 .checklist li::before { color: var(--c27-text); }
 .seite-c27 .schnuppern { border-left-color: #47564c; }
 .seite-c27 .facts strong { color: var(--c27-text); }
+
+/* ---- Popup "Neu dabei?": nächster Termin ---- */
+.termin-popup {
+  border: 0; border-radius: 16px; padding: 0; max-width: min(26rem, calc(100vw - 2rem));
+  background: var(--hintergrund); color: var(--text); box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+}
+.termin-popup::backdrop { background: rgba(20, 20, 40, .55); }
+.termin-popup .tp-inner { padding: 1.6rem 1.6rem 1.4rem; }
+.termin-popup h2 { margin: 0 0 .2rem; font-size: 1.3rem; color: var(--blau-text); }
+.termin-popup .tp-label { margin: .8rem 0 .2rem; font-size: .85rem; font-weight: 600; color: var(--text-leise); }
+.termin-popup .tp-datum { margin: 0; font-size: 1.45rem; font-weight: 700; line-height: 1.25; }
+.termin-popup .tp-zeit { margin: .3rem 0 0; color: var(--text-leise); }
+.termin-popup .tp-hinweis { margin: 1rem 0 0; padding-left: .8rem; border-left: 3px solid var(--rot-text); font-weight: 600; }
+.termin-popup .btn-row { margin-top: 1.3rem; }
