@@ -39,7 +39,7 @@ Alle Bilder liegen im Ordner `bilder/`. Wer ein Bild austauschen will, ersetzt d
 |---|---|
 | `logo.svg`, `favicon.png` | Logo oben links und Symbol im Browser-Tab |
 | `cevi-schweiz.png` | Logo Cevi Schweiz in der Fusszeile |
-| `header.jpg` | Titelbild Startseite (2000 × 1125 px) |
+| `titelbild.jpg` | Titelbild Startseite (1600 × 800 px, weich gezeichneter Ausschnitt; das scharfe Original steckt im Git-Verlauf als `header.jpg`) |
 | `spiel.jpg`, `kochen.jpg`, `theater.jpg`, `zelt.jpg` | «Eindrücke» auf der Startseite (900 × 675 px) |
 | `geschichte.jpg`, `basteln.jpg` | Seite «Programm» (900 × 675 px) |
 | `leiter/<cevi-name>.jpg` | Porträts im Leiterteam (freiwillig, quadratisch, ca. 300 px, z. B. `fumbo.jpg`) |
