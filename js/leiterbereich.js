@@ -123,6 +123,8 @@
     $("lb-logout").addEventListener("click", ausloggen);
     $("lb-tab-meine-btn").addEventListener("click", function () { meldung(""); tab("meine"); });
     $("lb-tab-anwesenheit-btn").addEventListener("click", function () { meldung(""); tab("anwesenheit"); });
+    $("lb-tab-einladen-btn").addEventListener("click", function () { meldung(""); tab("einladen"); });
+    einladenEinrichten();
     $("lb-tab-einstellungen-btn").addEventListener("click", function () { meldung(""); tab("einstellungen"); });
     $("lb-tab-uebersicht-btn").addEventListener("click", function () { meldung(""); tab("uebersicht"); });
     $("lb-tab-liste-btn").addEventListener("click", function () { meldung(""); tab("liste"); });
@@ -230,6 +232,7 @@
   }
 
   async function ausloggen() {
+    einladenLeeren();
     await sb.auth.signOut();
     meldung("Du bist abgemeldet.", "ok");
   }
@@ -270,7 +273,7 @@
     if (!istFuehrung && (name === "uebersicht" || name === "liste")) name = "meine";
     if (!istAL && name === "auswertung") name = "meine";
     aktuellerTab = name;
-    ["meine", "anwesenheit", "einstellungen", "uebersicht", "liste", "auswertung"].forEach(function (t) {
+    ["meine", "anwesenheit", "einladen", "einstellungen", "uebersicht", "liste", "auswertung"].forEach(function (t) {
       zeige("lb-tab-" + t, t === name);
       $("lb-tab-" + t + "-btn").setAttribute("aria-pressed", t === name ? "true" : "false");
     });
@@ -278,7 +281,126 @@
     else if (name === "uebersicht") ladeUebersicht();
     else if (name === "liste") ladeListe();
     else if (name === "anwesenheit") anwesenheitStart();
+    else if (name === "einladen") einladenStart();
     else if (name === "auswertung") auswertungStart();
+  }
+
+
+  /* ---------- Eltern einladen ----------
+     Baut eine Willkommensnachricht (Jahresprogramm, Website, Formular für die Angaben zum Kind) und
+     öffnet sie im E-Mail-, SMS- oder WhatsApp-Programm der Leiterin bzw. des Leiters. Es wird nichts
+     gespeichert und nichts an den Server gesendet. */
+
+  var einlGeaendert = false;   // Text wurde von Hand angepasst: nicht mehr automatisch überschreiben
+  var EINL_BETREFF = "Willkommen im Cevi Schönholzerswilen-Wuppenau!";
+
+  function einladungText(kind) {
+    var seite = (cfg.seite || "https://cevischwilen.ch").replace(/\/+$/, "");
+    var wer = kind || "euer Kind";
+    var name = (profil && profil.vorname) || "";
+    if (profil && profil.cevi_name) name += (name ? " v/o " : "") + profil.cevi_name;
+    var z = [
+      kind ? "Liebe Eltern von " + kind : "Liebe Eltern",
+      "",
+      "Herzlich willkommen im Cevi Schönholzerswilen-Wuppenau! Wir freuen uns sehr, dass " + wer + " bei uns dabei ist.",
+      "",
+      "Das Wichtigste auf einen Blick:",
+      "• Jahresprogramm mit allen Terminen: " + seite + "/daten-und-orte.html",
+      "• So läuft ein Cevinachmittag ab: " + seite + "/programm.html",
+      "• Kurzfristige Änderungen in unserer WhatsApp-Community: " + (cfg.whatsapp || ""),
+      "• Alles Weitere auf unserer Website: " + seite,
+      "",
+      "Damit wir " + wer + " in die passende Gruppe einteilen und euch erreichen können, tragt bitte kurz die Angaben ein (dauert etwa zwei Minuten):",
+      cfg.elternFormular || "",
+      "",
+      "Ihr müsst euer Kind nirgends sonst anmelden. Bei Fragen meldet euch einfach bei mir.",
+      "",
+      "Herzliche Grüsse",
+      name,
+      "Cevi Schönholzerswilen-Wuppenau"
+    ];
+    return z.join("\n");
+  }
+
+  /* E-Mail-Adresse oder (Schweizer) Telefonnummer erkennen */
+  function kontaktAuswerten(roh) {
+    var t = String(roh || "").trim();
+    if (!t) return { art: "" };
+    if (t.indexOf("@") !== -1)
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? { art: "mail", wert: t } : { art: "fehler" };
+    var n = t.replace(/\(0\)/g, "").replace(/[\s().\-\/]/g, "");
+    if (n.indexOf("00") === 0) n = "+" + n.slice(2);
+    else if (n.charAt(0) === "0") n = "+41" + n.slice(1);
+    return /^\+\d{8,15}$/.test(n) ? { art: "tel", wert: n } : { art: "fehler" };
+  }
+
+  function einladungVorlage() {
+    $("lb-einl-text").value = einladungText($("lb-einl-kind").value.trim());
+    einlGeaendert = false;
+    zeige("lb-einl-zurueck", false);
+  }
+
+  function einladungKnoepfe() {
+    var k = kontaktAuswerten($("lb-einl-kontakt").value);
+    var text = $("lb-einl-text").value;
+    var hinweis = $("lb-einl-hinweis");
+    zeige("lb-einl-mail", k.art === "mail");
+    zeige("lb-einl-sms", k.art === "tel");
+    zeige("lb-einl-wa", k.art === "tel");
+    if (k.art === "mail") {
+      $("lb-einl-mail").href = "mailto:" + encodeURIComponent(k.wert).replace(/%40/g, "@") +
+        "?subject=" + encodeURIComponent(EINL_BETREFF) +
+        "&body=" + encodeURIComponent(text.replace(/\n/g, "\r\n"));
+      hinweis.textContent = "Die Nachricht geht an " + k.wert + ". Du schickst sie in deinem E-Mail-Programm selbst ab.";
+    } else if (k.art === "tel") {
+      $("lb-einl-sms").href = "sms:" + k.wert + "?&body=" + encodeURIComponent(text);
+      $("lb-einl-wa").href = "https://wa.me/" + k.wert.slice(1) + "?text=" + encodeURIComponent(text);
+      hinweis.textContent = "Nummer erkannt: " + k.wert + ". Wähle SMS oder WhatsApp, du schickst die Nachricht selbst ab.";
+    } else if (k.art === "fehler") {
+      hinweis.textContent = "Das sieht weder nach einer E-Mail-Adresse noch nach einer Telefonnummer aus. Beispiele: name@beispiel.ch oder 079 123 45 67.";
+    } else {
+      hinweis.textContent = "Gib die E-Mail-Adresse oder Telefonnummer der Eltern ein, dann erscheinen die Knöpfe zum Senden. Den Text kannst du auch nur kopieren.";
+    }
+  }
+
+  function einladungKopieren() {
+    var feld = $("lb-einl-text");
+    var ok = function () { meldung("Text kopiert. Du kannst ihn jetzt irgendwo einfügen.", "ok"); };
+    var fallback = function () {
+      feld.focus(); feld.select();
+      try { if (document.execCommand("copy")) { ok(); return; } } catch (e) { /* weiter */ }
+      meldung("Kopieren hat nicht geklappt. Markiere den Text von Hand und kopiere ihn.", "fehler");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(feld.value).then(ok, fallback);
+    else fallback();
+  }
+
+  function einladenEinrichten() {
+    $("lb-einl-form").addEventListener("submit", function (e) { e.preventDefault(); });
+    $("lb-einl-kontakt").addEventListener("input", einladungKnoepfe);
+    $("lb-einl-kind").addEventListener("input", function () {
+      if (!einlGeaendert) einladungVorlage();
+      einladungKnoepfe();
+    });
+    $("lb-einl-text").addEventListener("input", function () {
+      einlGeaendert = true;
+      zeige("lb-einl-zurueck", true);
+      einladungKnoepfe();
+    });
+    $("lb-einl-zurueck").addEventListener("click", function () { einladungVorlage(); einladungKnoepfe(); });
+    $("lb-einl-kopieren").addEventListener("click", einladungKopieren);
+  }
+
+  function einladenStart() {
+    if (!einlGeaendert) einladungVorlage();
+    einladungKnoepfe();
+  }
+
+  /* Beim Abmelden alles löschen, damit auf einem gemeinsam genutzten Gerät nichts stehen bleibt */
+  function einladenLeeren() {
+    $("lb-einl-form").reset();
+    einlGeaendert = false;
+    zeige("lb-einl-zurueck", false);
   }
 
   /* ---------- Passwort ---------- */

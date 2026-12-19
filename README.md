@@ -10,8 +10,9 @@ Bewusst wartungsarm gehalten.
 | **Termine** | Google-Kalender «Cevi Daten für Teilnehmer/-innen» | laufend, die Website zeigt sie automatisch |
 | **Leiterteam** | `leiterteam.html` | wenn jemand kommt oder geht |
 | **Jahresbeitrag, Zeiten** | Suchen/Ersetzen über alle `.html`-Dateien | selten |
+| **Neu dabei? / Eltern einladen** | `neu-dabei.html` (Eltern müssen ihr Kind nicht selbst anmelden); Reiter «Eltern einladen» im Leiterbereich baut die Willkommensnachricht (Texte in `js/leiterbereich.js`, Links und Formular in `js/leiterbereich-config.js`) | wenn sich das Anmeldeformular oder die WhatsApp-Community ändert |
 | **Leiterbereich** | Login, Abmeldungen, Leiterliste: siehe `supabase/README.md` | bei Änderungen im Leiterteam |
-| **conveniat27** | `conveniat.html` (Reiter im Menü, Infoseite, Anmeldelink), Band auf `index.html`, Hinweis auf `anmeldung.html` | bis zum Lager im Sommer 2027 |
+| **conveniat27** | `conveniat.html` (Reiter im Menü, Infoseite, Anmeldelink), Band auf `index.html`, Hinweis auf `neu-dabei.html` | bis zum Lager im Sommer 2027 |
 
 Alles andere (Jahreszahl in der Fusszeile, Kalenderansicht) aktualisiert sich selbst.
 Das conveniat27-Band auf der Startseite blendet sich nach dem 2. August 2027 automatisch aus
