@@ -94,7 +94,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* scroll-padding: die klebende Kopfzeile (ca. 69 px) soll Sprungziele wie #gruppen oder #termine nicht verdecken */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
 body {
   margin: 0;
   font-family: var(--schrift);
@@ -110,9 +111,11 @@ main { flex: 1; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--blau-text); text-underline-offset: 3px; }
 a:hover { color: var(--rot-text); }
-:focus-visible { outline: 3px solid var(--rot); outline-offset: 2px; border-radius: 4px; }
+/* Fokus-Rahmen: Rot in Schriftqualität (genug Kontrast auf hellem und dunklem Grund), auf blauen Flächen weiss */
+:focus-visible { outline: 3px solid var(--rot-text); outline-offset: 2px; border-radius: 4px; }
+.site-footer :focus-visible, .page-head :focus-visible, .hero :focus-visible, .band :focus-visible { outline-color: #fff; }
 
-h1, h2, h3 { line-height: 1.2; margin: 0 0 .6em; color: var(--blau-text); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .6em; color: var(--blau-text); overflow-wrap: break-word; text-wrap: balance; }
 h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); }
 h2 { font-size: clamp(1.45rem, 3.5vw, 2rem); }
 h3 { font-size: 1.2rem; }
@@ -258,15 +261,26 @@ p { margin: 0 0 1em; }
 
 /* ---------- Raster & Karten ---------- */
 .grid { display: grid; gap: 1.25rem; }
-.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); row-gap: 2rem; }
 .grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+/* Gruppenkarten (programm.html): vier Spalten ab ca. 980 px, dazwischen zwei mal zwei, auf dem Handy eine Spalte (nie drei plus eine einzelne) */
+.grid-gruppen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 980px) { .grid-gruppen { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 559px) { .grid-gruppen { grid-template-columns: minmax(0, 1fr); } }
+/* Kopfzeile, Titel und Text liegen in allen Karten einer Reihe auf gleicher Höhe */
+@supports (grid-template-rows: subgrid) {
+  .grid-gruppen > .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  .grid-gruppen > .card > .tag { align-self: start; justify-self: start; }
+}
 
 .card {
   background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius);
   box-shadow: var(--schatten); padding: 1.4rem; overflow: hidden;
 }
 .card > :last-child { margin-bottom: 0; }
+/* kurze Karte neben einem langen Text: nicht auf die Höhe der Nachbarspalte strecken */
+.card-oben { align-self: start; }
 .tag {
   display: inline-block; font-size: .8rem; font-weight: 600; letter-spacing: .02em;
   background: var(--flaeche); color: var(--blau-text); border-radius: 999px; padding: .2rem .7rem; margin-bottom: .6rem;
@@ -274,7 +288,7 @@ p { margin: 0 0 1em; }
 
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .facts li { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius); padding: 1rem 1.2rem; }
-.facts strong { display: block; color: var(--blau-text); font-size: 1.15rem; }
+.facts strong { display: block; color: var(--blau-text); font-size: 1.15rem; text-wrap: balance; }
 .facts span { color: var(--text-leise); font-size: .95rem; }
 
 .checklist { list-style: none; padding: 0; margin: 0 0 1em; }
@@ -350,6 +364,8 @@ textarea { min-height: 9rem; resize: vertical; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; }
 .site-footer li { margin-bottom: .35rem; }
 .footer-grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+/* vier Spalten sind ab ca. 980 px möglich; dazwischen zwei mal zwei statt drei plus eine einzelne */
+@media (min-width: 500px) and (max-width: 979px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, .18); margin-top: 2rem; padding-top: 1.2rem;
   display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; justify-content: space-between; font-size: .9rem;
@@ -394,6 +410,7 @@ textarea { min-height: 9rem; resize: vertical; }
   border: 2px solid var(--blau-text); background: var(--knopf-bg); color: var(--blau-text);
 }
 .lb-tabbtn[aria-pressed="true"] { background: var(--blau); border-color: var(--blau); color: #fff; }
+@media (max-width: 560px) { .lb-tabbtn { padding: .5rem .95rem; font-size: .95rem; } .lb-tabs { gap: .45rem; } }
 .lb-liste { display: grid; gap: 1rem; margin-top: 1.2rem; }
 .lb-prog { display: grid; gap: .8rem; justify-items: start; }
 /* Kartenkopf: Titel links, Status und Knopf (Abmelden usw.) immer am gleichen Ort rechts oben */
@@ -423,11 +440,24 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-einst { margin-bottom: 1.6rem; max-width: 720px; }
 .lb-einst form { display: grid; gap: 1rem; }
 .lb-einst h3 { margin-top: 0; }
-.lb-tabelle-wrap { margin-top: 1.2rem; overflow-x: auto; border: 1px solid var(--linie); border-radius: 10px; }
+.lb-einst > .form-note { margin-bottom: .9rem; }
+/* Breite Tabellen: an den Rändern erscheint ein Schatten, solange es dort noch weitergeht (nur wenn color-mix möglich ist) */
+.lb-tabelle-wrap {
+  margin-top: 1.2rem; overflow-x: auto; border: 1px solid var(--linie); border-radius: 10px; background: var(--karte);
+  background:
+    linear-gradient(to right, var(--karte) 30%, transparent) left center / 44px 100% no-repeat local,
+    linear-gradient(to left, var(--karte) 30%, transparent) right center / 44px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--text) 28%, transparent), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--text) 28%, transparent), transparent) right center / 14px 100% no-repeat scroll,
+    var(--karte);
+}
 .lb-tabelle { border-collapse: collapse; width: 100%; min-width: 760px; font-size: .95rem; }
 .lb-tabelle th, .lb-tabelle td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--linie); vertical-align: top; overflow-wrap: break-word; }
 .lb-tabelle thead th { background: var(--flaeche); color: var(--blau-text); position: sticky; top: 0; white-space: nowrap; }
 .lb-tabelle tbody tr:last-child td { border-bottom: 0; }
+/* Auswertung: Name darf zweizeilig sein, die Kopfzeile darf umbrechen, damit die wichtige Spalte «Ohne Abmeldung gefehlt» auch auf dem Handy im Bild bleibt */
+#lb-ausw-tabelle th:first-child, #lb-ausw-tabelle td:first-child { min-width: 9.5rem; }
+#lb-ausw-tabelle thead th { white-space: normal; vertical-align: bottom; }
 @media print { .lb-tabs, .lb-leiste .btn-row, .lb-neu, .lb-prog .btn-row, #lb-liste-export, .lb-filter { display: none; } }
 
 /* ---------- Filterknopf (rund) ---------- */
@@ -463,6 +493,7 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-anw-kopf > div { flex: 1 1 280px; max-width: 520px; }
 .lb-anw { max-width: 720px; }
 .lb-anw-summe { font-weight: 700; margin: 0 0 .8rem; }
+.lb-anw .form-note { margin: 0 0 .9rem; }
 .lb-anw-liste { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; gap: .5rem; }
 .lb-anw-liste li { background: var(--flaeche); border-radius: 10px; }
 .lb-anw-liste label { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .7rem 1rem; cursor: pointer; font-weight: 600; }
