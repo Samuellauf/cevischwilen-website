@@ -291,6 +291,8 @@
      öffnet sie im E-Mail-, SMS- oder WhatsApp-Programm der Leiterin bzw. des Leiters. Es wird nichts
      gespeichert und nichts an den Server gesendet. */
 
+  var einlFormular = null;     // Link zum Formular, wird nach dem Login aus Supabase geladen
+  var einlFormularGeladen = false;
   var einlGeaendert = false;   // Text wurde von Hand angepasst: nicht mehr automatisch überschreiben
   var EINL_BETREFF = "Willkommen im Cevi Schönholzerswilen-Wuppenau!";
 
@@ -311,7 +313,7 @@
       "• Alles Weitere auf unserer Website: " + seite,
       "",
       "Damit wir " + wer + " in die passende Gruppe einteilen und euch erreichen können, tragt bitte kurz die Angaben ein (dauert etwa zwei Minuten):",
-      cfg.elternFormular || "",
+      einlFormular || "[Link zum Formular fehlt: bitte bei der Abteilungsleitung melden]",
       "",
       "Ihr müsst euer Kind nirgends sonst anmelden. Bei Fragen meldet euch einfach bei mir.",
       "",
@@ -391,13 +393,21 @@
     $("lb-einl-kopieren").addEventListener("click", einladungKopieren);
   }
 
-  function einladenStart() {
+  async function einladenStart() {
+    if (!einlGeaendert) einladungVorlage();
+    einladungKnoepfe();
+    if (einlFormularGeladen) return;
+    var r = await sb.from("einstellungen").select("wert").eq("schluessel", "eltern_formular").maybeSingle();
+    if (r.error) { meldung("Der Formular-Link konnte nicht geladen werden. Bitte versuche es später nochmals.", "fehler"); return; }
+    einlFormularGeladen = true;
+    einlFormular = r.data && r.data.wert ? r.data.wert : null;
     if (!einlGeaendert) einladungVorlage();
     einladungKnoepfe();
   }
 
   /* Beim Abmelden alles löschen, damit auf einem gemeinsam genutzten Gerät nichts stehen bleibt */
   function einladenLeeren() {
+    einlFormular = null; einlFormularGeladen = false;
     $("lb-einl-form").reset();
     einlGeaendert = false;
     zeige("lb-einl-zurueck", false);
