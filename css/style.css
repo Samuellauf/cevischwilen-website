@@ -18,6 +18,7 @@
   /* Farben, die je nach Darstellung wechseln (Hell / Dunkel) */
   --blau-text: #323394;       /* Blau für Schrift, Überschriften, Links auf der Seitenfläche */
   --rot-text: #a00f29;        /* Rot für Schrift und kleine Zeichen */
+  --c27-text: #47564c;        /* conveniat27-Grün für Schrift */
   --kopf-bg: rgba(255, 255, 255, .96);
   --feld-bg: #ffffff;
   --feld-rand: #a9a9a4;
@@ -52,6 +53,7 @@
     --text-leise: #b8b8b2;
     --blau-text: #a9aaf5;
     --rot-text: #ff8da0;
+    --c27-text: #b5c9bb;
     --rot-dunkel: #e0294a;      /* Maus darüber auf roten Flächen */
     --kopf-bg: rgba(18, 18, 24, .96);
     --feld-bg: #181822;
@@ -77,6 +79,7 @@
     --text-leise: #b8b8b2;
     --blau-text: #a9aaf5;
     --rot-text: #ff8da0;
+    --c27-text: #b5c9bb;
     --rot-dunkel: #e0294a;      /* Maus darüber auf roten Flächen */
     --kopf-bg: rgba(18, 18, 24, .96);
     --feld-bg: #181822;
@@ -181,19 +184,19 @@ p { margin: 0 0 1em; }
 }
 .site-nav a:hover { background: var(--flaeche); color: var(--blau-text); }
 .site-nav a[aria-current="page"] { background: var(--blau); color: #fff; }
-/* Anmelde-Knopf: Pille mit Kalender-Symbol, zweizeilig */
+/* «Neu dabei?»-Knopf: Pille mit Kalender-Symbol, zweizeilig, in Cevi-Blau (kein Anmelde-Rot) */
 .site-nav a.nav-cta {
   display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; align-items: center;
   margin-left: .5rem; padding: .35rem 1.15rem .35rem .4rem; border-radius: 999px;
-  background: var(--rot); color: #fff; text-align: left; font-weight: 700; line-height: 1.15;
-  box-shadow: 0 2px 8px rgba(196, 19, 51, .28);
+  background: var(--blau); color: #fff; text-align: left; font-weight: 700; line-height: 1.15;
+  box-shadow: 0 2px 8px rgba(50, 51, 148, .28);
   transition: background .15s, transform .15s, box-shadow .15s;
 }
 .site-nav a.nav-cta::before {
   content: ""; grid-row: 1 / span 2; width: 2.1rem; height: 2.1rem; border-radius: 50%;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C41333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 58% no-repeat;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23323394' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 58% no-repeat;
 }
-.site-nav a.nav-cta:hover { background: var(--rot-dunkel); color: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(196, 19, 51, .35); }
+.site-nav a.nav-cta:hover { background: #262775; color: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(50, 51, 148, .35); }
 .site-nav a.nav-cta small { display: block; font-size: .78rem; font-weight: 500; opacity: .95; white-space: nowrap; }
 .header-inner { max-width: 1240px; }
 .site-nav a { padding-left: .5rem; padding-right: .5rem; }
@@ -512,3 +515,23 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-anw h3 { margin-top: 1.4rem; font-size: 1.05rem; }
 .lb-zahl-rot { color: var(--rot-text); font-weight: 700; }
 .lb-tabelle td.zahl, .lb-tabelle th.zahl { text-align: right; }
+
+/* ---------- conveniat27: Farben wie auf conveniat27.ch ----------
+   Grün #47564C, Dunkelgrün #171C19, Hellgrün #E1E6E2, Akzent-Rot #C41333; Knöpfe als Pille, Titel fett in Grossbuchstaben */
+.band-c27 { background: #47564c; border-top-color: #171c19; }
+.band-c27 .band-tag { color: #47564c; }
+.band-c27 h2, .seite-c27 .page-head h1 { text-transform: uppercase; font-weight: 800; letter-spacing: .02em; }
+.band-c27 .btn-primary, .seite-c27 .page-head .btn-light { background: #fff; color: #47564c; }
+.band-c27 .btn-primary:hover, .seite-c27 .page-head .btn-light:hover { background: #e1e6e2; color: #171c19; }
+.band-c27 .btn-light { background: transparent; color: #fff; border: 2px solid #fff; }
+.band-c27 .btn-light:hover { background: #fff; color: #47564c; }
+.seite-c27 .page-head { background: #47564c; border-bottom-color: #c41333; }
+.seite-c27 h2, .seite-c27 h3 { color: var(--c27-text); }
+.seite-c27 .page-head h1 { color: #fff; }
+.seite-c27 .btn-primary { background: #47564c; color: #fff; }
+.seite-c27 .btn-primary:hover { background: #171c19; color: #fff; }
+.seite-c27 .btn-outline { border-color: var(--c27-text); color: var(--c27-text); }
+.seite-c27 .btn-outline:hover { background: #47564c; border-color: #47564c; color: #fff; }
+.seite-c27 .checklist li::before { color: var(--c27-text); }
+.seite-c27 .schnuppern { border-left-color: #47564c; }
+.seite-c27 .facts strong { color: var(--c27-text); }

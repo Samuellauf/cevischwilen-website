@@ -23,7 +23,7 @@
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen oder schliessen"><span></span></button>
     <nav class="site-nav" id="site-nav" aria-label="Hauptnavigation">
-      <ul><li><a href="index.html">Home</a></li><li><a href="daten-und-orte.html">Termine</a></li><li><a href="programm.html">Programm</a></li><li><a href="leiterteam.html">Leiterteam</a></li><li><a href="conveniat.html">conveniat27</a></li><li><a href="kontakt.html">Kontakt</a></li><li><a href="leiterbereich.html" aria-current="page">Leiterbereich</a></li><li><a class="nav-cta" href="anmeldung.html">Anmelden<small>für Samstagnachmittage</small></a></li></ul>
+      <ul><li><a href="index.html">Home</a></li><li><a href="daten-und-orte.html">Termine</a></li><li><a href="programm.html">Programm</a></li><li><a href="leiterteam.html">Leiterteam</a></li><li><a href="conveniat.html">conveniat27</a></li><li><a href="kontakt.html">Kontakt</a></li><li><a href="leiterbereich.html" aria-current="page">Leiterbereich</a></li><li><a class="nav-cta" href="neu-dabei.html">Neu dabei?<small>ohne Anmeldung</small></a></li></ul>
     </nav>
   </div>
 </header>
@@ -72,6 +72,7 @@
       <div id="lb-tabs" class="lb-tabs">
         <button id="lb-tab-meine-btn" class="lb-tabbtn" type="button" aria-pressed="true">Meine Abmeldungen</button>
         <button id="lb-tab-anwesenheit-btn" class="lb-tabbtn" type="button" aria-pressed="false">Anwesenheit</button>
+        <button id="lb-tab-einladen-btn" class="lb-tabbtn" type="button" aria-pressed="false">Eltern einladen</button>
         <button id="lb-tab-einstellungen-btn" class="lb-tabbtn" type="button" aria-pressed="false">Einstellungen</button>
         <button id="lb-tab-uebersicht-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Alle Abmeldungen</button>
         <button id="lb-tab-liste-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Leiterliste</button>
@@ -116,6 +117,32 @@
           </div>
           <p id="lb-anw-status" class="form-note"></p>
           <div class="btn-row"><button id="lb-anw-abschliessen" class="btn btn-primary btn-klein" type="button">Liste abschliessen</button></div>
+        </div>
+      </div>
+
+      <div id="lb-tab-einladen" hidden>
+        <h2>Neue Eltern einladen</h2>
+        <p class="lead">War ein Kind schnuppern und möchte regelmässig kommen? Die Eltern müssen es nicht selbst anmelden. Gib hier ihre E-Mail-Adresse oder Telefonnummer ein: Du bekommst eine fertige Willkommensnachricht mit dem Jahresprogramm, den Links zur Website und der Bitte, die Angaben zum Kind einzutragen.</p>
+        <div class="card lb-einst">
+          <form id="lb-einl-form" autocomplete="off" novalidate>
+            <div class="form-row">
+              <div><label for="lb-einl-kontakt">E-Mail oder Telefonnummer der Eltern</label><input id="lb-einl-kontakt" maxlength="120" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="name@beispiel.ch oder 079 123 45 67"></div>
+              <div><label for="lb-einl-kind">Vorname des Kindes (freiwillig)</label><input id="lb-einl-kind" maxlength="60" placeholder="z. B. Anna"></div>
+            </div>
+            <div>
+              <label for="lb-einl-text">Nachricht (du kannst sie anpassen)</label>
+              <textarea id="lb-einl-text" rows="16"></textarea>
+              <p class="form-note">Die Nachricht öffnet sich in deinem eigenen E-Mail-, SMS- oder WhatsApp-Programm. Du schickst sie selbst ab. Die Kontaktangabe der Eltern wird nicht gespeichert.</p>
+            </div>
+            <p id="lb-einl-hinweis" class="form-note" role="status" aria-live="polite"></p>
+            <div class="btn-row">
+              <a id="lb-einl-mail" class="btn btn-primary btn-klein" href="#" hidden>E-Mail öffnen</a>
+              <a id="lb-einl-sms" class="btn btn-primary btn-klein" href="#" hidden>SMS öffnen</a>
+              <a id="lb-einl-wa" class="btn btn-primary btn-klein" href="#" rel="noopener" hidden>WhatsApp öffnen</a>
+              <button id="lb-einl-kopieren" class="btn btn-outline btn-klein" type="button">Text kopieren</button>
+              <button id="lb-einl-zurueck" class="btn btn-outline btn-klein" type="button" hidden>Vorlage neu laden</button>
+            </div>
+          </form>
         </div>
       </div>
 
@@ -256,7 +283,7 @@
       <div>
         <h2>Mitmachen</h2>
         <ul>
-          <li><a href="anmeldung.html">Anmeldung Samstagnachmittage</a></li>
+          <li><a href="neu-dabei.html">Neu dabei?</a></li>
           <li><a href="https://chat.whatsapp.com/JTQDPzQR4R84HKKHf14DCH" rel="noopener">WhatsApp-Community</a></li>
           <li><a href="daten-und-orte.html">Termine</a></li>
           <li><a href="conveniat.html">conveniat27</a></li>
@@ -283,6 +310,6 @@
 <script src="js/main.js?v=7"></script>
 <script src="js/leiterbereich-config.js?v=1"></script>
 <script src="js/vendor/supabase.js?v=2.120.1"></script>
-<script src="js/leiterbereich.js?v=7"></script>
+<script src="js/leiterbereich.js?v=8"></script>
 </body>
 </html>
