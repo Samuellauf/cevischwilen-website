@@ -39,6 +39,25 @@
     return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" }); // JJJJ-MM-TT
   }
 
+  /* Abmeldeschluss: Dienstag 23:59 Uhr der Programmwoche (Samstagprogramm oder Höck).
+     Liegt das Programm selbst auf Montag oder Dienstag, gilt dessen Datum. Gleiche Regel wie
+     public.abmeldeschluss() in supabase/schema.sql. Rückgabe: letzter Abmeldetag (JJJJ-MM-TT). */
+  function abmeldeschluss(iso) {
+    var t = iso.split("-");
+    var d = new Date(Date.UTC(+t[0], +t[1] - 1, +t[2]));
+    var wt = d.getUTCDay();                       // 0 = Sonntag
+    var zumMontag = wt === 0 ? 6 : wt - 1;
+    var di = new Date(d.getTime() + (1 - zumMontag) * 86400000);
+    return (di < d ? di : d).toISOString().slice(0, 10);
+  }
+
+  function abmeldenOffen(p) { return heute() <= abmeldeschluss(p.datum); }
+
+  function datumKurzTag(iso) {
+    var t = iso.split("-");
+    return new Date(+t[0], +t[1] - 1, +t[2]).toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" });
+  }
+
   function datumText(iso) {
     var t = iso.split("-");
     return new Date(+t[0], +t[1] - 1, +t[2]).toLocaleDateString("de-CH", {
@@ -64,7 +83,7 @@
     if (code === "P0001" && error.message) return error.message; // eigene, deutsche Meldungen aus schema.sql
     if (code === "23505") return "Du bist für dieses Programm bereits abgemeldet.";
     if (code === "42501" || /row-level security/i.test(error.message || ""))
-      return "Das ist nicht erlaubt. Das Programm liegt vielleicht schon in der Vergangenheit.";
+      return "Das ist nicht erlaubt. Die Abmeldefrist (Dienstag, 23:59 Uhr) ist vielleicht schon abgelaufen.";
     if (code === "23514") return "Bitte gib einen Grund an (mindestens 3 Zeichen).";
     if (status === 429 || /rate limit/i.test(error.message || ""))
       return "Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann erneut.";
@@ -532,7 +551,7 @@
       wieder.type = "button";
       wieder.addEventListener("click", function () { wiederAnmelden(abm, wieder); });
       seite.appendChild(wieder);
-    } else {
+    } else if (abmeldenOffen(p)) {
       var oeffnen = el("button", "btn btn-primary btn-klein", "Abmelden");
       oeffnen.type = "button";
       oeffnen.setAttribute("aria-expanded", "false");
@@ -544,6 +563,10 @@
       });
       seite.appendChild(oeffnen);
       karte.appendChild(form);
+      var schluss = abmeldeschluss(p.datum);
+      if (schluss < p.datum) karte.appendChild(el("p", "form-note", "Abmelden bis " + datumKurzTag(schluss) + ", 23:59 Uhr."));
+    } else {
+      karte.appendChild(el("p", "form-note", "Die Abmeldefrist ist abgelaufen (Dienstag, 23:59 Uhr). Bitte melde dich bei der Gruppenleitung oder der AL."));
     }
     if (abm) seite.appendChild(el("span", "tag lb-tag-abm", "Abgemeldet"));
     else if (p.sichtbar_fuer) seite.appendChild(el("span", "tag", sichtbarText(p.sichtbar_fuer)));
