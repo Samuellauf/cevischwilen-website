@@ -169,6 +169,13 @@ returns date
 language sql stable set search_path = ''
 as $$ select (now() at time zone 'Europe/Zurich')::date; $$;
 
+-- Abmeldeschluss: Dienstag 23:59 Uhr der Woche, in der das Programm (Samstagprogramm oder Höck) stattfindet.
+-- Liegt das Programm selbst auf Montag oder Dienstag, gilt dessen Datum. Rückgabe: letzter Tag zum Abmelden.
+create or replace function public.abmeldeschluss(p_datum date)
+returns date
+language sql immutable set search_path = ''
+as $$ select least(p_datum, (date_trunc('week', p_datum::timestamp)::date + 1)); $$;
+
 -- Eigenes Passwort wurde gesetzt (nur der eigene Eintrag, nur auf true)
 create or replace function public.passwort_gesetzt()
 returns void
@@ -180,6 +187,7 @@ $$;
 revoke all on function public.ist_leiter()        from public, anon;
 revoke all on function public.ist_fuehrung()      from public, anon;
 revoke all on function public.heute_ch()          from public, anon;
+revoke all on function public.abmeldeschluss(date) from public, anon;
 revoke all on function public.gruppe_waehlen(text) from public, anon;
 revoke all on function public.darf_programm_sehen(text) from public, anon;
 revoke all on function public.passwort_gesetzt()  from public, anon;
@@ -187,6 +195,7 @@ revoke all on function public.profil_speichern(text, text, text, text, text, tex
 grant execute on function public.ist_leiter()       to authenticated;
 grant execute on function public.ist_fuehrung()     to authenticated;
 grant execute on function public.heute_ch()         to authenticated;
+grant execute on function public.abmeldeschluss(date) to authenticated;
 grant execute on function public.gruppe_waehlen(text) to authenticated;
 grant execute on function public.darf_programm_sehen(text) to authenticated;
 grant execute on function public.passwort_gesetzt() to authenticated;
@@ -232,8 +241,9 @@ drop policy if exists programme_loeschen on public.programme;
 create policy programme_loeschen on public.programme for delete to authenticated
   using ((select public.ist_fuehrung()) and (select public.darf_programm_sehen(sichtbar_fuer)));
 
--- abmeldungen: Man sieht, ändert und löscht nur die eigenen, und nur für
--- Programme, die heute oder später stattfinden. AL und Gruppenleitung sehen alle.
+-- abmeldungen: Man sieht, ändert und löscht nur die eigenen. Neu abmelden und den Grund ändern
+-- geht nur bis zum Abmeldeschluss (Dienstag 23:59 der Programmwoche), wieder anmelden (löschen)
+-- bis und mit Programmtag. AL und Gruppenleitung sehen alle.
 drop policy if exists abmeldungen_lesen on public.abmeldungen;
 create policy abmeldungen_lesen on public.abmeldungen for select to authenticated
   using (
@@ -247,7 +257,8 @@ create policy abmeldungen_anlegen on public.abmeldungen for insert to authentica
   with check (
     user_id = (select auth.uid())
     and exists (select 1 from public.programme p
-                where p.id = programm_id and p.datum >= (select public.heute_ch()))
+                where p.id = programm_id
+                  and (select public.heute_ch()) <= public.abmeldeschluss(p.datum))
   );
 
 drop policy if exists abmeldungen_aendern on public.abmeldungen;
@@ -255,7 +266,8 @@ create policy abmeldungen_aendern on public.abmeldungen for update to authentica
   using (
     user_id = (select auth.uid())
     and exists (select 1 from public.programme p
-                where p.id = programm_id and p.datum >= (select public.heute_ch()))
+                where p.id = programm_id
+                  and (select public.heute_ch()) <= public.abmeldeschluss(p.datum))
   )
   with check (user_id = (select auth.uid()));
 

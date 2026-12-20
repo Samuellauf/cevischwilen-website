@@ -7,7 +7,7 @@ erzwingt dessen Datenbank, nicht die Webseite.
 ## Was die Leiter können
 
 - Sich mit **Vorname.Ceviname** und eigenem Passwort anmelden (z. B. `samuel.fumbo`, Umlaute als ae/oe/ue, also `jonas.pakueue`).
-- Sich von kommenden Programmen **abmelden, immer mit Grund** (Pflichtfeld, mind. 3 Zeichen). Wieder anmelden geht bis zum Programmtag.
+- Sich von kommenden Programmen **abmelden, immer mit Grund** (Pflichtfeld, mind. 3 Zeichen). Abmelden geht nur bis **Dienstag 23:59 Uhr** der Woche, in der das Programm (Samstagprogramm oder Höck) stattfindet; wieder anmelden geht bis zum Programmtag. Die Regel steht in der Datenbank (`abmeldeschluss()`); bei bestehender Datenbank einmal `abmeldefrist.sql` im SQL Editor ausführen.
 - Bei vergangenen Programmen (heute bis 14 Tage zurück) im Tab **«Anwesenheit»** ankreuzen, wer da war, und die Liste **abschliessen**. Erwartet werden alle, die das Programm sehen dürfen (Gruppen-Höcks: die Leitenden der Gruppe, AL-Höcks: nur die AL).
 - Die **AL** sieht im Tab **«Auswertung Anwesenheit»**, wer wie oft ohne Abmeldung gefehlt hat (nur abgeschlossene Listen, pro Jahr).
 - **AL und Gruppenleitung** sehen zusätzlich die Übersicht «Wer ist abgemeldet?» mit Grund und können Programme eintragen und löschen.
