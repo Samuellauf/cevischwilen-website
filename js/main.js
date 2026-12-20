@@ -38,6 +38,20 @@
     if (window.matchMedia("(min-width: 800px)").matches) f.src = f.dataset.monat;
   });
 
+  /* ---- Kalender-Ansicht umschalten: Liste, Monat oder Woche mit allen 24 Stunden ---- */
+  (function () {
+    var knoepfe = document.querySelectorAll("[data-ansicht]");
+    var f = document.querySelector(".kalender iframe");
+    if (!knoepfe.length || !f) return;
+    function setze(modus) {
+      f.src = f.src.replace(/mode=[A-Z]+/, "mode=" + modus);
+      knoepfe.forEach(function (k) { k.setAttribute("aria-pressed", k.dataset.ansicht === modus ? "true" : "false"); });
+    }
+    knoepfe.forEach(function (k) { k.addEventListener("click", function () { setze(k.dataset.ansicht); }); });
+    var m = /mode=([A-Z]+)/.exec(f.src);
+    if (m) knoepfe.forEach(function (k) { k.setAttribute("aria-pressed", k.dataset.ansicht === m[1] ? "true" : "false"); });
+  })();
+
   /* ---- Kontaktformular: öffnet das E-Mail-Programm mit ausgefüllter Nachricht ---- */
   var form = document.getElementById("kontaktformular");
   if (form) {
