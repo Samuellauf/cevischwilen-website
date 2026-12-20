@@ -228,7 +228,34 @@
       return;
     }
     $("lb-login-form").reset();
+    popupZeigen();
     laden();
+  }
+
+  /* Nach dem Anmelden: Fenster mit Text, das 8 Sekunden lang sichtbar bleibt und dann von selbst verschwindet.
+     Wird nur beim Eingeben der Zugangsdaten gezeigt, nicht beim Neuladen einer bestehenden Sitzung. */
+  var POPUP_SEKUNDEN = 8;
+  var popupTimer = null;
+
+  function popupZeigen() {
+    var alt = $("lb-popup");
+    if (alt) alt.remove();
+    clearTimeout(popupTimer);
+
+    var overlay = el("div", "lb-popup");
+    overlay.id = "lb-popup";
+    var box = el("div", "lb-popup-box");
+    box.setAttribute("role", "alertdialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "eifdoch chli siii");
+    box.appendChild(el("p", "lb-popup-text", "eifdoch chli siii"));
+    var balken = el("div", "lb-popup-balken");
+    balken.appendChild(el("div", "lb-popup-fuellung"));
+    box.appendChild(balken);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    popupTimer = setTimeout(function () { overlay.remove(); }, POPUP_SEKUNDEN * 1000);
   }
 
   async function ausloggen() {
