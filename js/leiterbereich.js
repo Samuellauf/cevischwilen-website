@@ -266,8 +266,8 @@
     var box = el("div", "lb-popup-box");
     box.setAttribute("role", "alertdialog");
     box.setAttribute("aria-modal", "true");
-    box.setAttribute("aria-label", "eifdoch chli siii");
-    box.appendChild(el("p", "lb-popup-text", "eifdoch chli siii"));
+    box.setAttribute("aria-label", "Eifach chli sii");
+    box.appendChild(el("p", "lb-popup-text", "Eifach chli sii"));
     var balken = el("div", "lb-popup-balken");
     balken.appendChild(el("div", "lb-popup-fuellung"));
     box.appendChild(balken);
