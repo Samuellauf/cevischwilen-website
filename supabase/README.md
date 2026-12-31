@@ -59,6 +59,14 @@ Die Programme trägt die AL/Gruppenleitung im Leiterbereich ein (Tab «Übersich
 - Es gibt kein Passwort-Zurücksetzen per E-Mail (die internen Adressen `…@leiter.cevischwilen.ch` sind keine Postfächer). Das macht die AL mit dem Skript.
 - Supabase begrenzt Anmeldeversuche automatisch.
 
+## «Eltern einladen» (Edge Function `einladung`)
+
+Nur per E-Mail. Eingeloggte Leitende schicken die Einladung vom Cevi-Gmail, das Jahresprogramm (PDF) hängt an, Antworten gehen an die E-Mail-Adresse im Profil.
+
+- Code: `functions/einladung/index.ts`; nutzt dieselben Secrets wie `info-mail`
+- Zugriff nur mit gültiger Anmeldung und Eintrag in `profiles`
+- Neues Jahr: PDF-Adresse auch hier anpassen (und in `leiterbereich.html`)
+
 ## Infoformular «Neu dabei?» (Edge Function `info-mail`)
 
 Wer auf `neu-dabei.html` Name und E-Mail-Adresse einträgt, bekommt automatisch das Jahresprogramm. Der Cevi bekommt einen Hinweis.
