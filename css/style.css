@@ -221,18 +221,17 @@ p { margin: 0 0 1em; }
   .site-nav .nav-gruppe.auf > .nav-auf { background-color: rgba(255, 255, 255, .12); }
   .site-nav > ul > li > a[aria-current="page"]:not(.nav-cta), .site-nav .nav-auf.ist-hier { background-image: linear-gradient(var(--rot), var(--rot)); }
   .site-nav > ul > li:last-child { align-items: center; margin-left: .4rem; }
+  /* Aufklappmenü am Computer: hellblau, direkt an der Kopfzeile, Trennlinien, aktuelle Seite weiss mit rotem Balken; hell und dunkel gleich */
   .site-nav .nav-unter {
-    position: absolute; left: 0; top: calc(100% + .35rem); min-width: 13rem; padding: .4rem;
-    background: var(--menue-bg); border: 1px solid var(--linie); border-radius: 10px; box-shadow: var(--schatten);
+    position: absolute; left: 0; top: 100%; min-width: 15rem; overflow: hidden;
+    background: #dfe2fb; border-radius: 0 0 12px 12px; box-shadow: 0 14px 24px rgba(0, 0, 0, .25);
   }
-  .site-nav .nav-unter a { color: var(--text); font-size: .94rem; padding: .5rem .75rem; border-radius: 6px; }
-  .site-nav .nav-unter a:hover { color: var(--blau-text); background-color: var(--flaeche); }
-  .site-nav .nav-unter a[aria-current="page"] {
-    color: var(--blau-text); background: var(--flaeche); background: color-mix(in srgb, var(--blau) 13%, var(--karte));
-  }
-  .site-nav .nav-unter :focus-visible { outline-color: var(--rot-text); }
-  /* unsichtbare Brücke, damit das Menü beim Hinunterfahren mit der Maus offen bleibt */
-  .nav-gruppe.auf::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: .5rem; }
+  .site-nav .nav-gruppe.auf > .nav-unter { gap: 0; }
+  .site-nav .nav-unter a { color: var(--blau); font-size: .94rem; padding: .75rem 1.3rem; box-shadow: inset 0 -1px 0 rgba(50, 51, 148, .2); }
+  .site-nav .nav-unter li:last-child a { box-shadow: none; }
+  .site-nav .nav-unter a:hover { color: var(--blau); background-color: rgba(255, 255, 255, .6); }
+  .site-nav .nav-unter li a[aria-current="page"] { color: var(--blau); background: #fff; box-shadow: inset 6px 0 0 var(--rot); }
+  .site-nav .nav-unter :focus-visible { outline-color: var(--blau); outline-offset: -3px; }
 }
 
 @media (max-width: 1240px) {
