@@ -333,14 +333,12 @@
 
 
   /* ---------- Eltern einladen ----------
-     Baut eine Willkommensnachricht (Jahresprogramm, Website, Formular für die Angaben zum Kind) und
-     öffnet sie im E-Mail-, SMS- oder WhatsApp-Programm der Leiterin bzw. des Leiters. Es wird nichts
-     gespeichert und nichts an den Server gesendet. */
+     Baut eine Willkommensnachricht (Website, Formular für die Angaben zum Kind). Sie geht nur per E-Mail:
+     Die Edge Function «einladung» verschickt sie und hängt das Jahresprogramm als PDF an. */
 
   var einlFormular = null;     // Link zum Formular, wird nach dem Login aus Supabase geladen
   var einlFormularGeladen = false;
   var einlGeaendert = false;   // Text wurde von Hand angepasst: nicht mehr automatisch überschreiben
-  var EINL_BETREFF = "Willkommen im Cevi Schönholzerswilen-Wuppenau!";
 
   function einladungText(kind) {
     var seite = (cfg.seite || "https://cevischwilen.ch").replace(/\/+$/, "");
@@ -353,7 +351,8 @@
       "Herzlich willkommen im Cevi Schönholzerswilen-Wuppenau! Wir freuen uns sehr, dass " + wer + " bei uns dabei ist.",
       "",
       "Das Wichtigste auf einen Blick:",
-      "• Jahresprogramm mit allen Terminen: " + seite + "/daten-und-orte.html",
+      "• Jahresprogramm 2027: als PDF im Anhang",
+      "• Alle Termine auch online: " + seite + "/daten-und-orte.html",
       "• So läuft ein Cevinachmittag ab: " + seite + "/programm.html",
       "• Kurzfristige Änderungen in unserer WhatsApp-Community: " + (cfg.whatsapp || ""),
       "• Alles Weitere auf unserer Website: " + seite,
@@ -370,16 +369,9 @@
     return z.join("\n");
   }
 
-  /* E-Mail-Adresse oder (Schweizer) Telefonnummer erkennen */
-  function kontaktAuswerten(roh) {
-    var t = String(roh || "").trim();
-    if (!t) return { art: "" };
-    if (t.indexOf("@") !== -1)
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? { art: "mail", wert: t } : { art: "fehler" };
-    var n = t.replace(/\(0\)/g, "").replace(/[\s().\-\/]/g, "");
-    if (n.indexOf("00") === 0) n = "+" + n.slice(2);
-    else if (n.charAt(0) === "0") n = "+41" + n.slice(1);
-    return /^\+\d{8,15}$/.test(n) ? { art: "tel", wert: n } : { art: "fehler" };
+  function einladungAdresse() {
+    var t = $("lb-einl-kontakt").value.trim();
+    return /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[A-Za-z]{2,}$/.test(t) ? t : "";
   }
 
   function einladungVorlage() {
@@ -388,67 +380,61 @@
     zeige("lb-einl-zurueck", false);
   }
 
-  function einladungKnoepfe() {
-    var k = kontaktAuswerten($("lb-einl-kontakt").value);
-    var text = $("lb-einl-text").value;
-    var hinweis = $("lb-einl-hinweis");
-    zeige("lb-einl-mail", k.art === "mail");
-    zeige("lb-einl-sms", k.art === "tel");
-    zeige("lb-einl-wa", k.art === "tel");
-    if (k.art === "mail") {
-      $("lb-einl-mail").href = "mailto:" + encodeURIComponent(k.wert).replace(/%40/g, "@") +
-        "?subject=" + encodeURIComponent(EINL_BETREFF) +
-        "&body=" + encodeURIComponent(text.replace(/\n/g, "\r\n"));
-      hinweis.textContent = "Die Nachricht geht an " + k.wert + ". Du schickst sie in deinem E-Mail-Programm selbst ab.";
-    } else if (k.art === "tel") {
-      $("lb-einl-sms").href = "sms:" + k.wert + "?&body=" + encodeURIComponent(text);
-      $("lb-einl-wa").href = "https://wa.me/" + k.wert.slice(1) + "?text=" + encodeURIComponent(text);
-      hinweis.textContent = "Nummer erkannt: " + k.wert + ". Wähle SMS oder WhatsApp, du schickst die Nachricht selbst ab.";
-    } else if (k.art === "fehler") {
-      hinweis.textContent = "Das sieht weder nach einer E-Mail-Adresse noch nach einer Telefonnummer aus. Beispiele: name@beispiel.ch oder 079 123 45 67.";
-    } else {
-      hinweis.textContent = "Gib die E-Mail-Adresse oder Telefonnummer der Eltern ein, dann erscheinen die Knöpfe zum Senden. Den Text kannst du auch nur kopieren.";
-    }
+  function einladungHinweis() {
+    var roh = $("lb-einl-kontakt").value.trim(), an = einladungAdresse();
+    $("lb-einl-hinweis").textContent = an ? "Die Einladung mit Jahresprogramm (PDF) geht an " + an + "."
+      : roh ? "Bitte eine E-Mail-Adresse eingeben, z. B. name@beispiel.ch. Telefonnummern gehen nicht."
+      : "Gib die E-Mail-Adresse der Eltern ein.";
   }
 
-  function einladungKopieren() {
-    var feld = $("lb-einl-text");
-    var ok = function () { meldung("Text kopiert. Du kannst ihn jetzt irgendwo einfügen.", "ok"); };
-    var fallback = function () {
-      feld.focus(); feld.select();
-      try { if (document.execCommand("copy")) { ok(); return; } } catch (e) { /* weiter */ }
-      meldung("Kopieren hat nicht geklappt. Markiere den Text von Hand und kopiere ihn.", "fehler");
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(feld.value).then(ok, fallback);
-    else fallback();
+  async function einladungSenden() {
+    var an = einladungAdresse(), text = $("lb-einl-text").value, knopf = $("lb-einl-senden");
+    var hinweis = $("lb-einl-hinweis");
+    if (!an) { einladungHinweis(); $("lb-einl-kontakt").focus(); return; }
+    if (text.indexOf("[Link zum Formular fehlt") !== -1) {
+      meldung("Der Link zum Formular fehlt in der Nachricht. Lade die Seite neu oder melde dich bei der Abteilungsleitung.", "fehler");
+      return;
+    }
+    knopf.disabled = true;
+    hinweis.textContent = "Wird gesendet …";
+    var fehler = "";
+    try {
+      var r = await sb.functions.invoke(cfg.einladungFunktion, { body: { an: an, text: text } });
+      if (r.error) {
+        fehler = "Senden hat nicht geklappt. Versuch es nochmals.";
+        try { var j = await r.error.context.json(); if (j && j.fehler) fehler = j.fehler; } catch (e) { /* Standardtext */ }
+      }
+    } catch (e) { fehler = "Keine Verbindung. Versuch es nochmals."; }
+    knopf.disabled = false;
+    if (fehler) { einladungHinweis(); meldung(fehler, "fehler"); return; }
+    $("lb-einl-form").reset();
+    einladungVorlage();
+    hinweis.textContent = "Einladung mit Jahresprogramm (PDF) an " + an + " verschickt.";
+    meldung("Einladung verschickt.", "ok");
   }
 
   function einladenEinrichten() {
-    $("lb-einl-form").addEventListener("submit", function (e) { e.preventDefault(); });
-    $("lb-einl-kontakt").addEventListener("input", einladungKnoepfe);
+    $("lb-einl-form").addEventListener("submit", function (e) { e.preventDefault(); einladungSenden(); });
+    $("lb-einl-kontakt").addEventListener("input", einladungHinweis);
     $("lb-einl-kind").addEventListener("input", function () {
       if (!einlGeaendert) einladungVorlage();
-      einladungKnoepfe();
     });
     $("lb-einl-text").addEventListener("input", function () {
       einlGeaendert = true;
       zeige("lb-einl-zurueck", true);
-      einladungKnoepfe();
     });
-    $("lb-einl-zurueck").addEventListener("click", function () { einladungVorlage(); einladungKnoepfe(); });
-    $("lb-einl-kopieren").addEventListener("click", einladungKopieren);
+    $("lb-einl-zurueck").addEventListener("click", einladungVorlage);
   }
 
   async function einladenStart() {
     if (!einlGeaendert) einladungVorlage();
-    einladungKnoepfe();
+    einladungHinweis();
     if (einlFormularGeladen) return;
     var r = await sb.from("einstellungen").select("wert").eq("schluessel", "eltern_formular").maybeSingle();
     if (r.error) { meldung("Der Formular-Link konnte nicht geladen werden. Bitte versuche es später nochmals.", "fehler"); return; }
     einlFormularGeladen = true;
     einlFormular = r.data && r.data.wert ? r.data.wert : null;
     if (!einlGeaendert) einladungVorlage();
-    einladungKnoepfe();
   }
 
   /* Beim Abmelden alles löschen, damit auf einem gemeinsam genutzten Gerät nichts stehen bleibt */

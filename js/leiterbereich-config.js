@@ -14,5 +14,7 @@ window.LEITERBEREICH = {
   // Infoformular «Neu dabei?»: Name der Supabase Edge Function (supabase/functions/info-mail).
   // Leer = das Formular öffnet stattdessen das E-Mail-Programm.
   infoFunktion: "info-mail",
+  // «Eltern einladen» im Leiterbereich: Edge Function, die die E-Mail mit dem PDF verschickt
+  einladungFunktion: "einladung",
   whatsapp: "https://chat.whatsapp.com/JTQDPzQR4R84HKKHf14DCH"
 };
