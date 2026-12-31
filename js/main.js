@@ -19,19 +19,7 @@
     });
   }
 
-  /* Ein Tipp auf einen Menüpunkt schliesst das Menü, auch beim Sprung innerhalb derselben Seite */
-  document.querySelectorAll("#site-nav a").forEach(function (a) {
-    a.addEventListener("click", function () {
-      if (nav) nav.classList.remove("open");
-      if (toggle) toggle.setAttribute("aria-expanded", "false");
-      document.querySelectorAll(".nav-gruppe").forEach(function (g) {
-        g.classList.remove("auf");
-        g.querySelector(".nav-auf").setAttribute("aria-expanded", "false");
-      });
-    });
-  });
-
-  /* ---- Aufklappmenüs «Termine» und «Über uns»: Maus, Klick, Tastatur ---- */
+  /* ---- Aufklappmenü «Über uns»: Maus, Klick, Tastatur ---- */
   var breit = window.matchMedia("(min-width: 1241px)");
   document.querySelectorAll(".nav-gruppe").forEach(function (gruppe) {
     var knopf = gruppe.querySelector(".nav-auf");

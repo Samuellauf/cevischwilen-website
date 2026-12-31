@@ -177,7 +177,7 @@ p { margin: 0 0 1em; }
 }
 .theme-toggle:hover { text-decoration-thickness: 2px; }
 
-/* Hauptmenü: jeder Reiter ist ein weicher Knopf, «Termine» und «Über uns» klappen auf. Logo und Name führen zur Startseite. */
+/* Hauptmenü: jeder Reiter ist ein weicher Knopf, «Über uns» klappt auf. Logo und Name führen zur Startseite. */
 .site-nav ul { list-style: none; margin: 0; padding: 0; }
 .site-nav > ul { display: flex; gap: .4rem; align-items: center; }
 .site-nav a, .nav-auf {
