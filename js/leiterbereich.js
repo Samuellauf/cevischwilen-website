@@ -128,7 +128,7 @@
     });
 
     sb.auth.onAuthStateChange(function (event) {
-      if (event === "SIGNED_OUT") setTimeout(function () { profil = null; ansicht("login"); }, 0);
+      if (event === "SIGNED_OUT") setTimeout(function () { profil = null; window.Kurse.leeren(); ansicht("login"); }, 0);
     });
 
     sb.auth.getSession().then(function (r) {
@@ -144,6 +144,8 @@
     $("lb-tab-anwesenheit-btn").addEventListener("click", function () { meldung(""); tab("anwesenheit"); });
     $("lb-tab-einladen-btn").addEventListener("click", function () { meldung(""); tab("einladen"); });
     einladenEinrichten();
+    $("lb-tab-kurse-btn").addEventListener("click", function () { meldung(""); tab("kurse"); });
+    window.Kurse.einrichten();
     $("lb-tab-einstellungen-btn").addEventListener("click", function () { meldung(""); tab("einstellungen"); });
     $("lb-tab-uebersicht-btn").addEventListener("click", function () { meldung(""); tab("uebersicht"); });
     $("lb-tab-liste-btn").addEventListener("click", function () { meldung(""); tab("liste"); });
@@ -279,6 +281,7 @@
 
   async function ausloggen() {
     einladenLeeren();
+    window.Kurse.leeren();
     await sb.auth.signOut();
     meldung("Du bist abgemeldet.", "ok");
   }
@@ -319,7 +322,7 @@
     if (!istFuehrung && (name === "uebersicht" || name === "liste")) name = "meine";
     if (!istAL && name === "auswertung") name = "meine";
     aktuellerTab = name;
-    ["meine", "anwesenheit", "einladen", "einstellungen", "uebersicht", "liste", "auswertung"].forEach(function (t) {
+    ["meine", "anwesenheit", "kurse", "einladen", "einstellungen", "uebersicht", "liste", "auswertung"].forEach(function (t) {
       zeige("lb-tab-" + t, t === name);
       $("lb-tab-" + t + "-btn").setAttribute("aria-pressed", t === name ? "true" : "false");
     });
@@ -328,6 +331,7 @@
     else if (name === "liste") ladeListe();
     else if (name === "anwesenheit") anwesenheitStart();
     else if (name === "einladen") einladenStart();
+    else if (name === "kurse") window.Kurse.zeigen({ sb: sb, profil: profil, istFuehrung: istFuehrung, istAL: istAL, meldung: meldung, fehlertext: fehlertext });
     else if (name === "auswertung") auswertungStart();
   }
 

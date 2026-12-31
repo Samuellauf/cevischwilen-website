@@ -10,7 +10,7 @@
 <meta name="description" content="Interner Bereich für Leiterinnen und Leiter der Cevi Schönholzerswilen-Wuppenau.">
 <meta name="theme-color" content="#323394">
 <link rel="icon" type="image/png" href="bilder/favicon.png?v=2">
-<link rel="stylesheet" href="css/style.css?v=19">
+<link rel="stylesheet" href="css/style.css?v=20">
 <script src="js/theme.js?v=3"></script>
 </head>
 <body>
@@ -65,6 +65,7 @@
       <div class="lb-leiste">
         <div><p class="lb-hallo" id="lb-hallo"></p><p class="form-note" id="lb-rolle"></p></div>
         <div class="btn-row">
+          <a class="btn btn-outline btn-klein" href="https://db.cevi.ch/" target="_blank" rel="noopener">cevi.db öffnen</a>
           <button id="lb-logout" class="btn btn-outline btn-klein" type="button">Abmelden</button>
         </div>
       </div>
@@ -72,6 +73,7 @@
       <div id="lb-tabs" class="lb-tabs">
         <button id="lb-tab-meine-btn" class="lb-tabbtn" type="button" aria-pressed="true">Meine Abmeldungen</button>
         <button id="lb-tab-anwesenheit-btn" class="lb-tabbtn" type="button" aria-pressed="false">Anwesenheit</button>
+        <button id="lb-tab-kurse-btn" class="lb-tabbtn" type="button" aria-pressed="false">Kurse</button>
         <button id="lb-tab-einladen-btn" class="lb-tabbtn" type="button" aria-pressed="false">Eltern einladen</button>
         <button id="lb-tab-einstellungen-btn" class="lb-tabbtn" type="button" aria-pressed="false">Einstellungen</button>
         <button id="lb-tab-uebersicht-btn" class="lb-tabbtn" type="button" aria-pressed="false" hidden>Alle Abmeldungen</button>
@@ -98,6 +100,51 @@
         <p class="lead">Kannst du an einem Programm nicht dabei sein? Melde dich hier ab und gib den Grund an. Abmelden geht bis Dienstag, 23:59 Uhr der Woche, in der das Programm oder der Höck stattfindet. Die Abteilungsleitung und die Gruppenleitung sehen deine Abmeldung.</p>
         <p id="lb-meine-info" class="form-note lb-filterinfo" hidden></p>
         <div id="lb-programme" class="lb-liste"></div>
+      </div>
+
+      <div id="lb-tab-kurse" hidden>
+        <h2>Meine Kurse</h2>
+        <p id="lb-kurs-warnung" class="lb-meldung lb-fehler lb-kurs-warnung" hidden></p>
+        <ul id="lb-kurs-meine" class="lb-abm-liste"></ul>
+        <h2 id="lb-kurs-naechste-titel" class="lb-kurs-titel">Als Nächstes für dich</h2>
+        <div id="lb-kurs-naechste" class="lb-liste"></div>
+        <div id="lb-kurs-weiter-box" hidden>
+          <h2 class="lb-kurs-titel">J+S-Weiterbildungen</h2>
+          <div id="lb-kurs-weiter" class="lb-liste"></div>
+        </div>
+        <p class="form-note lb-kurs-info">Anmelden kannst du dich in der cevi.db mit deinem eigenen cevi.db-Login.</p>
+        <details id="lb-kurs-alle-box" class="lb-kurs-box">
+          <summary>Alle Kurse für dich</summary>
+          <div id="lb-kurs-alle" class="lb-liste"></div>
+        </details>
+        <div id="lb-kurs-fuehrung" hidden>
+          <h2 class="lb-kurs-titel">Kurse der Leitenden</h2>
+          <div class="lb-tabelle-wrap" tabindex="0" role="region" aria-label="Kurse der Leitenden">
+            <table class="lb-tabelle" id="lb-kurs-tabelle">
+              <thead><tr><th scope="col">Leiter/-in</th><th scope="col">Besuchte Kurse</th><th scope="col">J+S gültig bis</th><th scope="col">Als Nächstes</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <form id="lb-kurs-form" class="card lb-neu" hidden>
+            <h3>Kurs erfassen</h3>
+            <div class="form-row">
+              <div><label for="lb-kurs-person">Leiter/-in</label><select id="lb-kurs-person" name="person" required></select></div>
+              <div><label for="lb-kurs-stufe">Kurs</label><select id="lb-kurs-stufe" name="stufe">
+                <option value="gk">Grundkurs / Nau Hau</option>
+                <option value="lt">Leiter*innentraining</option>
+                <option value="glk">Gruppenleiter*innenkurs (GLK)</option>
+                <option value="js_leiter">J+S-Leiterkurs LS/T</option>
+                <option value="js_lager">J+S-Lagerleiterkurs LS/T</option>
+              </select></div>
+            </div>
+            <div class="form-row">
+              <div><label for="lb-kurs-jahr">Jahr (freiwillig)</label><input id="lb-kurs-jahr" name="jahr" type="number" min="2000" max="2100" inputmode="numeric"></div>
+              <div><label for="lb-kurs-bis">J+S gültig bis (nur bei J+S)</label><input id="lb-kurs-bis" name="gueltig_bis" type="date"></div>
+            </div>
+            <div><button class="btn btn-primary btn-klein" type="submit">Kurs speichern</button></div>
+            <p class="form-note">Ist der Kurs schon erfasst, werden Jahr und Gültigkeit überschrieben.</p>
+          </form>
+        </div>
       </div>
 
       <div id="lb-tab-anwesenheit" hidden>
@@ -307,6 +354,8 @@
 <script src="js/main.js?v=10"></script>
 <script src="js/leiterbereich-config.js?v=3"></script>
 <script src="js/vendor/supabase.js?v=2.120.1"></script>
-<script src="js/leiterbereich.js?v=12"></script>
+<script src="js/kursangebot.js?v=1"></script>
+<script src="js/kurse.js?v=1"></script>
+<script src="js/leiterbereich.js?v=13"></script>
 </body>
 </html>

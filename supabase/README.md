@@ -14,6 +14,13 @@ erzwingt dessen Datenbank, nicht die Webseite.
 
 Die Programme trägt die AL/Gruppenleitung im Leiterbereich ein (Tab «Übersicht», unten). Sie kommen nicht aus dem Google-Kalender.
 
+## Kursübersicht (Reiter «Kurse»)
+
+- Einmal `kurse.sql` im SQL Editor ausführen. Vorher zeigt der Reiter nur die ausgeschriebenen Kurse.
+- Besuchte Kurse erfasst die AL im Reiter «Kurse» (aus der cevi.db übernehmen). Jede Person sieht nur ihre eigenen, AL und Gruppenleitung alle.
+- Die ausgeschriebenen Kurse (Cevi Ostschweiz bis Lagerleiter, J+S-Weiterbildungen für alle mit J+S, Frösch-Up für die Gruppe Fröschli, NOLK für die AL) stehen in `js/kursangebot.js` und werden einmal im Jahr von Hand nachgeführt.
+- Angemeldet wird in der cevi.db mit dem eigenen Login, der Leiterbereich verlinkt nur dorthin.
+
 ## Einmalige Einrichtung (ca. 20 Minuten)
 
 1. Auf <https://supabase.com> ein Konto erstellen und ein **neues Projekt** anlegen.

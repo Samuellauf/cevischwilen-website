@@ -485,6 +485,15 @@ textarea { min-height: 9rem; resize: vertical; }
 #lb-ausw-tabelle thead th { white-space: normal; vertical-align: bottom; }
 @media print { .lb-tabs, .lb-leiste .btn-row, .lb-neu, .lb-prog .btn-row, #lb-liste-export, .lb-filter { display: none; } }
 
+/* ---------- Kurse ---------- */
+.lb-kurs-titel { margin-top: 2.2rem; }
+.lb-kurs-warnung { margin: 0 0 1rem; max-width: none; }
+.lb-tag-bald { background: #fdf0c2; color: #6b4e00; }
+.lb-kurs-info { margin-top: 1rem; }
+.lb-kurs-box summary { cursor: pointer; font-weight: 600; color: var(--blau-text); padding: .4rem 0; }
+.lb-kurs-zeile { display: flex; gap: .5rem; align-items: center; justify-content: space-between; }
+.lb-kurs-weg { font: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer; border: 0; background: none; color: var(--rot-text); padding: .2rem .4rem; }
+
 /* ---------- Filterknopf (rund) ---------- */
 .lb-werkzeug { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; }
 .lb-werkzeug h2 { margin-bottom: .4em; }
