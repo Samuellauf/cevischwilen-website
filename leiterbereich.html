@@ -10,7 +10,7 @@
 <meta name="description" content="Interner Bereich für Leiterinnen und Leiter der Cevi Schönholzerswilen-Wuppenau.">
 <meta name="theme-color" content="#323394">
 <link rel="icon" type="image/png" href="bilder/favicon.png?v=2">
-<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/style.css?v=31">
 <script src="js/theme.js?v=3"></script>
 </head>
 <body>
@@ -29,7 +29,7 @@
 </header>
 
 <main id="inhalt">
-<section class="page-head"><div class="container"><h1>Leiterbereich</h1><p>Nur für Leiterinnen und Leiter. Hier meldest du dich von Programmen ab und pflegst deine Daten.</p></div></section>
+<section id="lb-kopf" class="page-head foto kopf-leiter-feuer"><div class="container"><div><h1>Leiterbereich</h1><p>Nur für Leiterinnen und Leiter. Hier meldest du dich von Programmen ab und pflegst deine Daten.</p></div><img id="lb-kopf-bild" alt="Gruppenfoto unserer Abteilung" hidden></div></section>
 <section class="section">
   <div class="container">
     <noscript><p class="hinweis">Für den Leiterbereich muss JavaScript eingeschaltet sein.</p></noscript>
@@ -262,6 +262,16 @@
           <p class="form-note">Wähle ein neues Passwort, das nur du kennst.</p>
           <div><button id="lb-pw-aendern" class="btn btn-outline btn-klein" type="button">Passwort ändern</button></div>
         </div>
+
+        <div class="card lb-einst" id="lb-titel-card" hidden>
+          <h3>Titelfoto im Leiterbereich</h3>
+          <p class="form-note">Das Foto sehen nur angemeldete Leitende. Beim Hochladen wird es verkleinert, Ort und Kameradaten werden entfernt.</p>
+          <form id="lb-titel-form">
+            <div><label for="lb-titel-datei">Foto (JPG oder PNG)</label><input id="lb-titel-datei" type="file" accept="image/jpeg,image/png" required></div>
+            <div><button class="btn btn-primary btn-klein" type="submit">Foto hochladen</button></div>
+            <p class="form-note" id="lb-titel-status" role="status"></p>
+          </form>
+        </div>
       </div>
 
       <div id="lb-tab-liste" hidden>
@@ -356,6 +366,6 @@
 <script src="js/vendor/supabase.js?v=2.120.1"></script>
 <script src="js/kursangebot.js?v=1"></script>
 <script src="js/kurse.js?v=2"></script>
-<script src="js/leiterbereich.js?v=13"></script>
+<script src="js/leiterbereich.js?v=14"></script>
 </body>
 </html>
