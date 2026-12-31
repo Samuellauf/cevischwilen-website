@@ -10,6 +10,73 @@ const GMAIL_PASS = Deno.env.get("GMAIL_APP_PASSWORD") ?? "";
 const NOTIFY = Deno.env.get("INFO_NOTIFY") || GMAIL_USER;
 const PRO_TAG_MAX = 40;
 
+// Jahresprogramm als PDF auf der Website (ohne private Nummern und Konto). Neues Jahr: PDF, TERMINE und NACHMITTAGE ersetzen.
+const PDF_URL = "https://cevischwilen.ch/downloads/jungscharprogramm-2027.pdf";
+const PDF_NAME = "Jungscharprogramm-2027.pdf"; // ohne Leerzeichen: die Mailbibliothek setzt den Namen nicht in Anführungszeichen
+
+// Samstagnachmittage wie im Cevi-Kalender: [Datum, Beginn, Schluss, für wen, Treffpunkt (leer = Begegnungsraum)]
+type Wer = "alle" | "jungschar" | "froeschli";
+type Nachmittag = [string, string, string, Wer, string?];
+const BEGEGNUNG = "Begegnungsraum der evangelischen Kirche, 8577 Schönholzerswilen";
+const NACHMITTAGE: Nachmittag[] = [
+  ["2027-01-09", "13:45", "17:00", "alle"],
+  ["2027-01-23", "13:45", "17:00", "jungschar"],
+  ["2027-02-20", "13:45", "17:00", "alle"],
+  ["2027-03-13", "13:45", "17:00", "jungschar"],
+  ["2027-04-17", "13:45", "17:00", "alle"],
+  ["2027-05-01", "13:45", "17:00", "jungschar"],
+  ["2027-05-22", "13:45", "17:00", "froeschli"], // Jungschar: Gruppenweekend 21.–23. Mai
+  ["2027-06-05", "13:45", "17:00", "jungschar"],
+  ["2027-06-19", "13:45", "17:00", "alle"],
+  ["2027-07-03", "13:45", "17:00", "jungschar", "Freibad Weinfelden, vor der Badi"],
+  ["2027-08-28", "13:45", "17:00", "jungschar"],
+  ["2027-09-11", "13:45", "17:00", "alle"],
+  ["2027-09-25", "13:45", "17:00", "jungschar"],
+  ["2027-10-23", "13:45", "17:00", "froeschli"], // Jungschar: Herbstwochenende 22.–24. Oktober
+  ["2027-11-06", "13:45", "17:00", "alle"],
+  ["2027-11-20", "13:45", "17:00", "jungschar"],
+  ["2027-12-04", "16:00", "19:00", "alle"],
+];
+const TAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+
+// Jetzt in der Schweiz als "JJJJ-MM-TT HH:MM" (der Server läuft auf UTC)
+function jetztSchweiz() {
+  const t = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+  return `${t.year}-${t.month}-${t.day} ${t.hour}:${t.minute}`;
+}
+
+// Textzeilen mit dem nächsten Samstagnachmittag; null, wenn keine Daten mehr erfasst sind
+function naechsterNachmittag(jetzt: string): string[] | null {
+  const kommt = NACHMITTAGE.filter(([datum, von]) => `${datum} ${von}` > jetzt);
+  const j = kommt.find((n) => n[3] !== "froeschli");
+  const f = kommt.find((n) => n[3] !== "jungschar");
+  if (!j && !f) return null;
+  const termin = ([datum, von, bis, , ort]: Nachmittag) => {
+    const d = new Date(datum + "T12:00:00Z");
+    return [`${TAGE[d.getUTCDay()]}, ${d.getUTCDate()}. ${MONATE[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${von} – ${bis} Uhr`, "Wo: " + (ort ?? BEGEGNUNG)];
+  };
+  if (j && j === f) return ["Der nächste Samstagnachmittag:", ...termin(j)];
+  const zeilen: string[] = [];
+  if (j) zeilen.push("Der nächste Samstagnachmittag ab der 2. Klasse:", ...termin(j));
+  if (j && f) zeilen.push("");
+  if (f) zeilen.push("Der nächste Samstagnachmittag für die Fröschli (Kindergarten bis 1. Klasse):", ...termin(f));
+  return zeilen;
+}
+
+async function ladePdf(): Promise<Uint8Array | null> {
+  try {
+    const r = await fetch(PDF_URL, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    return new TextDecoder().decode(bytes.slice(0, 5)) === "%PDF-" ? bytes : null;
+  } catch {
+    return null;
+  }
+}
+
 const TERMINE = [
   "Sa 9. Januar 2027 – Gruppenprogramm",
   "Sa 23. Januar 2027 – Alliprogramm",
@@ -17,7 +84,7 @@ const TERMINE = [
   "Sa 13. März 2027 – Alliprogramm",
   "Sa 17. April 2027 – Gruppenprogramm",
   "Sa 1. Mai 2027 – Alliprogramm",
-  "Sa 22. Mai 2027 – Gruppenprogramm",
+  "21.–23. Mai 2027 – Gruppenweekend (Fröschli: Samstagnachmittag)",
   "Sa 5. Juni 2027 – Alliprogramm",
   "Sa 19. Juni 2027 – Gruppenprogramm",
   "Sa 3. Juli 2027 – Badiprogramm (Freibad Weinfelden)",
@@ -86,17 +153,22 @@ Deno.serve(async (req) => {
   });
   try {
     {
+      const termin = naechsterNachmittag(jetztSchweiz());
+      const pdf = termin ? await ladePdf() : null;
+      // Ohne PDF (nicht erreichbar) steht das Programm wie früher als Liste im Text
+      const programm = !termin
+        ? ["Die Daten für das neue Jahr sind noch nicht erfasst. Antworte einfach auf diese E-Mail, dann melden wir uns."]
+        : pdf
+        ? ["Das ganze Jahresprogramm 2027 findest du als PDF im Anhang."]
+        : ["Unser Jahresprogramm 2027:", ...TERMINE.map((t) => "• " + t)];
       const text = [
         `Hallo ${name}`,
         "",
         "Schön, dass dein Kind beim Cevi Schönholzerswilen-Wuppenau reinschnuppern möchte!",
-        "Eine Anmeldung brauchst du dafür nicht. Dein Kind kommt einfach vorbei:",
+        "Eine Anmeldung brauchst du dafür nicht. Dein Kind kommt einfach vorbei.",
         "",
-        "Wann: jeden zweiten Samstag, 13:45 – 17:00 Uhr",
-        "Wo: Begegnungsraum der evangelischen Kirche, 8577 Schönholzerswilen",
-        "",
-        "Unser Jahresprogramm 2027:",
-        ...TERMINE.map((t) => "• " + t),
+        ...(termin ? [...termin, ""] : []),
+        ...programm,
         "",
         "Jahresbeitrag (erst bezahlen, wenn dein Kind regelmässig kommt):",
         "• CHF 90.– Jungschar (2. Klasse bis 1. Oberstufe)",
@@ -114,9 +186,10 @@ Deno.serve(async (req) => {
         "https://cevischwilen.ch",
       ].join("\n");
       await smtp.send({ from: `Cevi Schönholzerswilen-Wuppenau <${GMAIL_USER}>`, to: kontakt, replyTo: NOTIFY,
-        subject: "Willkommen beim Cevi Schönholzerswilen-Wuppenau", content: text });
+        subject: "Willkommen beim Cevi Schönholzerswilen-Wuppenau", content: text,
+        attachments: pdf ? [{ filename: PDF_NAME, contentType: "application/pdf", encoding: "binary", content: pdf }] : [] });
       await smtp.send({ from: GMAIL_USER, to: NOTIFY, subject: "Neue Familie: Infos automatisch verschickt",
-        content: `Über cevischwilen.ch hat sich jemand für Infos eingetragen.\n\nName: ${name}\nE-Mail: ${kontakt}\n\nDas Jahresprogramm wurde automatisch an diese Adresse geschickt.` });
+        content: `Über cevischwilen.ch hat sich jemand für Infos eingetragen.\n\nName: ${name}\nE-Mail: ${kontakt}\n\n${pdf ? "Das Jahresprogramm wurde automatisch als PDF an diese Adresse geschickt." : "Die Willkommensmail ging OHNE PDF raus. Bitte prüfen: " + PDF_URL}` });
     }
   } catch (e) {
     console.error("Versand fehlgeschlagen", e);

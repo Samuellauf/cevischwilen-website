@@ -66,5 +66,7 @@ Wer auf `neu-dabei.html` Name und E-Mail-Adresse einträgt, bekommt automatisch 
 - Code: `functions/info-mail/index.ts`, Tabelle: `info-anfragen.sql`
 - Secrets in Supabase: `GMAIL_USER`, `GMAIL_APP_PASSWORD`, optional `INFO_NOTIFY`
 - Ein-/Ausschalten: `infoFunktion` in `js/leiterbereich-config.js`
-- **Bei neuen Terminen** beide Listen anpassen: `TERMINE` in `index.ts` (danach Funktion neu hochladen) und `NACHMITTAGE` in `js/main.js`
+- Die Mail nennt den nächsten Samstagnachmittag (Schweizer Zeit, ab 13:45 Uhr den folgenden) und hängt `downloads/jungscharprogramm-2027.pdf` an
+- Das PDF ist öffentlich und enthält deshalb bewusst keine privaten Nummern, keine IBAN und keine persönlichen Kontakte
+- **Bei neuen Terminen** anpassen: PDF in `downloads/`, `TERMINE` und `NACHMITTAGE` in `index.ts` (danach Funktion neu hochladen) und `NACHMITTAGE` in `js/main.js`
 - Der Link zum Elternformular steht bewusst nicht in der Mail.
