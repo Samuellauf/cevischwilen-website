@@ -58,3 +58,13 @@ Die Programme trägt die AL/Gruppenleitung im Leiterbereich ein (Tab «Übersich
 - Die Webseite setzt Texte aus der Datenbank nur als reinen Text ein (kein HTML) und hat eine Content-Security-Policy.
 - Es gibt kein Passwort-Zurücksetzen per E-Mail (die internen Adressen `…@leiter.cevischwilen.ch` sind keine Postfächer). Das macht die AL mit dem Skript.
 - Supabase begrenzt Anmeldeversuche automatisch.
+
+## Infoformular «Neu dabei?» (Edge Function `info-mail`)
+
+Wer auf `neu-dabei.html` Name und E-Mail-Adresse einträgt, bekommt automatisch das Jahresprogramm. Der Cevi bekommt einen Hinweis.
+
+- Code: `functions/info-mail/index.ts`, Tabelle: `info-anfragen.sql`
+- Secrets in Supabase: `GMAIL_USER`, `GMAIL_APP_PASSWORD`, optional `INFO_NOTIFY`
+- Ein-/Ausschalten: `infoFunktion` in `js/leiterbereich-config.js`
+- **Bei neuen Terminen** beide Listen anpassen: `TERMINE` in `index.ts` (danach Funktion neu hochladen) und `NACHMITTAGE` in `js/main.js`
+- Der Link zum Elternformular steht bewusst nicht in der Mail.

@@ -11,5 +11,8 @@ window.LEITERBEREICH = {
   // Eltern einladen: Adresse der Website. Der Link zum Formular liegt bewusst nicht hier, sondern in
   // Supabase (Tabelle «einstellungen», nur für eingeloggte Leitende lesbar, siehe supabase/einstellungen.sql).
   seite: "https://cevischwilen.ch",
+  // Infoformular «Neu dabei?»: Name der Supabase Edge Function (supabase/functions/info-mail).
+  // Leer = das Formular öffnet stattdessen das E-Mail-Programm.
+  infoFunktion: "info-mail",
   whatsapp: "https://chat.whatsapp.com/JTQDPzQR4R84HKKHf14DCH"
 };

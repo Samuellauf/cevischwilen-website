@@ -110,17 +110,45 @@
     z.textContent = nt[1] + " – " + nt[2] + " Uhr · " + nt[3] + " · " + (nt[4] || BEGEGNUNG);
   })();
 
-  /* Infoformular: öffnet das E-Mail-Programm mit ausgefüllter Nachricht */
+  /* Infoformular: die Edge Function info-mail schickt das Jahresprogramm automatisch.
+     Ohne Eintrag in der Config öffnet sich stattdessen das E-Mail-Programm. */
   var info = document.getElementById("infoformular");
   if (info) {
+    var ok = document.getElementById("info-ok");
+    var meldung = function (text) { if (ok) { ok.textContent = text; ok.hidden = false; } };
+    var adresse = info.dataset.u + "@" + info.dataset.d;
+    var fehlerText = "Das hat nicht geklappt. Schreib uns bitte direkt an " + adresse + ".";
     info.addEventListener("submit", function (e) {
       e.preventDefault();
       var f = info.elements;
-      var text = "Bitte schickt mir die Infos zum Cevi.\n\nName: " + f.name.value + "\nHandynummer oder E-Mail: " + f.kontakt.value;
-      window.location.href = "mailto:" + info.dataset.u + "@" + info.dataset.d +
-        "?subject=" + encodeURIComponent("Infos für neue Familie (cevischwilen.ch)") + "&body=" + encodeURIComponent(text);
-      var ok = document.getElementById("info-ok");
-      if (ok) ok.hidden = false;
+      var name = f.name.value, mail = f.kontakt.value.trim();
+      var cfg = window.LEITERBEREICH || {};
+      if (!cfg.infoFunktion || !cfg.url) {
+        window.location.href = "mailto:" + adresse + "?subject=" + encodeURIComponent("Infos für neue Familie (cevischwilen.ch)") +
+          "&body=" + encodeURIComponent("Bitte schickt mir die Infos zum Cevi.\n\nName: " + name + "\nE-Mail: " + mail);
+        meldung("Falls sich kein E-Mail-Programm geöffnet hat, schreib uns direkt an " + adresse + ".");
+        return;
+      }
+      var knopf = info.querySelector("button[type=submit]");
+      knopf.disabled = true;
+      meldung("Wird gesendet …");
+      fetch(cfg.url + "/functions/v1/" + cfg.infoFunktion, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": cfg.anonKey, "Authorization": "Bearer " + cfg.anonKey },
+        body: JSON.stringify({ name: name, kontakt: mail, website: f.website.value })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; });
+      }).then(function (x) {
+        knopf.disabled = false;
+        if (!x.ok || !x.d.ok) { meldung(x.d.fehler || fehlerText); return; }
+        meldung(x.d.schonGesendet
+          ? "Diese Adresse hat die Infos in den letzten 24 Stunden schon bekommen. Schau auch im Spam-Ordner nach."
+          : "Danke! Das Jahresprogramm ist unterwegs an " + mail + ". Schau auch im Spam-Ordner nach.");
+        info.reset();
+      }).catch(function () {
+        knopf.disabled = false;
+        meldung(fehlerText);
+      });
     });
   }
 
