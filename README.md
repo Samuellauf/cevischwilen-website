@@ -40,11 +40,10 @@ Alle Bilder liegen im Ordner `bilder/`. Wer ein Bild austauschen will, ersetzt d
 |---|---|
 | `logo.svg`, `favicon.png` | Logo oben links und Symbol im Browser-Tab |
 | `cevi-schweiz.png` | Logo Cevi Schweiz in der Fusszeile |
-| `titelbild-feuer.jpg` | Titelbild Startseite: Lagerfeuer (1800 × 750 px) |
-| `haengebruecke.jpg`, `wanderung.jpg`, `lagerturm.jpg`, `lagerplatz.jpg` | «Das erlebt dein Kind» auf der Startseite (900 × 675 px) |
-| `wanderung.jpg`, `haengebruecke.jpg` | Seite «Programm» (900 × 675 px) |
-| `kirche.jpg` | Treffpunkt auf der Seite «Termine» (1200 × 675 px) |
-| `wegweiser.jpg` | Seite «Neu dabei?» (800 × 1000 px) |
+| `kopf-feuer.jpg` | Titelbild Startseite: Kochtöpfe über dem Feuer (2200 px breit) |
+| `kopf-lagerturm.jpg` | Hintergrund «Das erlebt dein Kind» (Startseite) und Kopf «Leiterteam» |
+| `kopf-wanderung.jpg`, `kopf-kirche.jpg`, `kopf-haengebruecke.jpg`, `kopf-lagerplatz.jpg` | Kopf von «Programm», «Termine», «Über uns», «Kontakt» (2000 px breit) |
+| `kopf-wegweiser.jpg` | Kopf «Neu dabei?» (900 px breit, hochkant) |
 | `leiter/<cevi-name>.jpg` | Porträts im Leiterteam (freiwillig, quadratisch, ca. 300 px, z. B. `fumbo.jpg`) |
 
 Das Repository ist öffentlich: Hier gehören nur Bilder hinein, die jeder sehen darf und für die

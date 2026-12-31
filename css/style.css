@@ -219,27 +219,72 @@ p { margin: 0 0 1em; }
   .site-nav a.nav-cta { grid-template-columns: auto auto; justify-content: center; margin: .5rem 0 0; padding: .55rem 1.2rem .55rem .55rem; }
 }
 
-/* ---------- Hero ---------- */
-.hero {
-  color: #fff;
-  /* Titelbild: Lagerfeuer mit Kochtöpfen; links fast einfarbig blau, damit der Text ruhig steht */
+/* ---------- Titelbilder als Hintergrund ---------- */
+.hero { color: #fff; background: #323394; border-bottom: 6px solid var(--rot); }
+/* Startseite: die Kochtöpfe über dem Feuer im Vordergrund, der Titel steht oben im unscharfen Hintergrund */
+.hero-bild {
+  height: clamp(440px, 50vw, 640px); padding-top: clamp(1rem, 2.5vw, 2rem);
   background:
-    linear-gradient(90deg, rgba(50, 51, 148, .92) 0%, rgba(50, 51, 148, .86) 54%, rgba(50, 51, 148, .34) 74%, rgba(50, 51, 148, 0) 90%),
-    url("../bilder/titelbild-feuer.jpg") 70% center / cover no-repeat,
-    #323394;
-  padding: clamp(3.5rem, 12vw, 7.5rem) 0;
+    linear-gradient(rgba(14, 15, 50, .72), rgba(14, 15, 50, .35) 16%, rgba(14, 15, 50, 0) 30%),
+    url("../bilder/kopf-feuer.jpg") center 70% / cover no-repeat,
+    #1d1e40;
 }
-/* mittlere Breiten: Text geht über fast die ganze Breite, darum gleichmässig abgedunkelt */
-@media (max-width: 1199px) {
-  .hero { background:
-    linear-gradient(rgba(50, 51, 148, .76), rgba(50, 51, 148, .68) 70%, rgba(50, 51, 148, .34)),
-    url("../bilder/titelbild-feuer.jpg") 68% center / cover no-repeat, #323394; }
-}
-.hero h1 { color: #fff; margin-bottom: .4em; }
+.hero-bild h1 { margin: 0; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
+.hero-text { padding: clamp(1.6rem, 4vw, 2.6rem) 0; }
+.hero-text .btn-row { margin: 0; }
+.hero h1 { color: #fff; }
 .hero p { font-size: clamp(1.05rem, 2.5vw, 1.3rem); max-width: 40rem; margin-bottom: 1.6rem; }
 .page-head { border-bottom: 6px solid var(--rot); background: var(--blau); color: #fff; padding: clamp(2rem, 6vw, 3.5rem) 0; }
 .page-head h1 { color: #fff; margin-bottom: .3em; }
 .page-head p { margin: 0; max-width: 44rem; opacity: .92; font-size: 1.1rem; }
+
+/* Seitenkopf mit Foto: unten abgedunkelt, damit der Titel lesbar bleibt */
+.page-head.foto {
+  position: relative; isolation: isolate; display: flex; align-items: flex-end;
+  min-height: clamp(280px, 34vw, 460px); padding: 5rem 0 1.6rem;
+  background: var(--blau) center / cover no-repeat;
+}
+.page-head.foto::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14, 15, 50, 0) 35%, rgba(14, 15, 50, .82)); }
+.page-head.foto h1, .page-head.foto p { text-shadow: 0 2px 12px rgba(0, 0, 0, .55); opacity: 1; }
+.foto.kopf-wanderung { background-image: url("../bilder/kopf-wanderung.jpg"); background-position: center 42%; }
+.foto.kopf-kirche { background-image: url("../bilder/kopf-kirche.jpg"); background-position: center 12%; min-height: clamp(300px, 40vw, 540px); }
+/* Titel rechts, damit die Kirche links frei bleibt */
+@media (min-width: 700px) { .foto.kopf-kirche { text-align: right; } .foto.kopf-kirche p { margin-left: auto; } }
+.foto.kopf-haengebruecke { background-image: url("../bilder/kopf-haengebruecke.jpg"); background-position: center 55%; }
+.foto.kopf-lagerplatz { background-image: url("../bilder/kopf-lagerplatz.jpg"); background-position: center 62%; }
+.foto.kopf-lagerturm { background-image: url("../bilder/kopf-lagerturm.jpg"); background-position: center 38%; }
+/* «Neu dabei?»: Wegweiser rechts vor weiterlaufendem Himmel, Text in Dunkelblau */
+.foto.kopf-wegweiser { background: linear-gradient(#97abcd, #a8b8d4 33%, #c0cad8 66%, #ccd0d9); align-items: center; min-height: clamp(360px, 38vw, 500px); padding: 1.6rem 0; }
+.foto.kopf-wegweiser::before { display: none; }
+.foto.kopf-wegweiser::after {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; right: max(0px, calc((100% - var(--breite)) / 2)); aspect-ratio: 900 / 1246;
+  background: url("../bilder/kopf-wegweiser.jpg") center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 80%, transparent);
+}
+.foto.kopf-wegweiser h1, .foto.kopf-wegweiser p { color: #1d1e62; text-shadow: none; }
+.foto.kopf-wegweiser p { max-width: min(44rem, 55%); }
+@media (max-width: 699px) {
+  .foto.kopf-wegweiser { align-items: flex-end; padding: 400px 0 1.4rem; }
+  .foto.kopf-wegweiser::after { top: 0; bottom: auto; height: 392px; right: 50%; transform: translateX(50%); }
+  .foto.kopf-wegweiser p { max-width: none; }
+}
+
+/* Abschnitt mit Foto im Hintergrund (Startseite) */
+.foto-band {
+  display: flex; align-items: center; min-height: clamp(440px, 46vw, 620px); padding: 2.5rem 0;
+  background: url("../bilder/kopf-lagerturm.jpg") center 60% / cover no-repeat, var(--blau);
+}
+.foto-band-text { max-width: 30rem; background: rgba(50, 51, 148, .9); color: #fff; border-radius: var(--radius); padding: 1.6rem; }
+.foto-band-text h2 { color: #fff; }
+.foto-band-text .lead { color: #fff; }
+.foto-band-text a:not(.btn) { color: #fff; }
+.foto-band-text .btn-outline { border-color: #fff; color: #fff; }
+.foto-band-text .btn-outline:hover { background: #fff; color: var(--blau); }
+.foto-band-text .btn-row { margin-top: 1.2rem; }
+@media (max-width: 699px) {
+  .foto-band { align-items: flex-end; padding: 370px 0 1.25rem; background-position: 66% top; background-size: auto 390px; }
+}
 
 .hero .hero-badge {
   /* schlichter Hinweistext mit Farbstrich, bewusst kein Button */
@@ -318,23 +363,9 @@ p { margin: 0 0 1em; }
 .rechtstext h2 { font-size: 1.3rem; margin-top: 2rem; }
 .rechtstext h2:first-child { margin-top: 0; }
 
-/* ---------- Fotos ---------- */
-.fotos { display: grid; gap: .8rem; grid-template-columns: repeat(4, 1fr); }
-.fotos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
-.card-foto { width: calc(100% + 2.8rem); max-width: none; margin: -1.4rem -1.4rem 1.2rem; aspect-ratio: 16 / 9; object-fit: cover; }
-/* Wegweiser auf «Neu dabei?»: ab 1000 px als schmale dritte Spalte */
-.wegweiser { width: 100%; max-width: 360px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); box-shadow: var(--schatten); align-self: start; justify-self: center; }
-@media (min-width: 1000px) {
-  .grid-neu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .75fr); }
-  .wegweiser { max-width: none; aspect-ratio: 2 / 3; }
-}
 .cevi-logo { display: inline-block; background: #fff; border-radius: 14px; padding: .8rem; margin-bottom: 1rem; line-height: 0; }
 .cevi-logo img { width: 88px; height: 88px; object-fit: contain; }
 @media (max-width: 799px) {
-  .fotos { grid-template-columns: repeat(2, 1fr); }
-  .hero { background:
-    linear-gradient(rgba(50, 51, 148, .76), rgba(50, 51, 148, .62) 68%, rgba(50, 51, 148, .2)),
-    url("../bilder/titelbild-feuer.jpg") 66% center / cover no-repeat, #323394; }
 }
 
 /* ---------- Kalender ---------- */
@@ -402,9 +433,9 @@ textarea { min-height: 9rem; resize: vertical; }
 }
 /* Fotos im Dunkeln etwas abdunkeln, damit sie nicht blenden */
 @media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="hell"]) .fotos img, :root:not([data-theme="hell"]) .card-foto, :root:not([data-theme="hell"]) .wegweiser, :root:not([data-theme="hell"]) .hero { filter: brightness(.9); }
+  :root:not([data-theme="hell"]) .hero-bild, :root:not([data-theme="hell"]) .page-head.foto, :root:not([data-theme="hell"]) .foto-band { filter: brightness(.9); }
 }
-@media screen { :root[data-theme="dunkel"] .fotos img, :root[data-theme="dunkel"] .card-foto, :root[data-theme="dunkel"] .wegweiser, :root[data-theme="dunkel"] .hero { filter: brightness(.9); } }
+@media screen { :root[data-theme="dunkel"] .hero-bild, :root[data-theme="dunkel"] .page-head.foto, :root[data-theme="dunkel"] .foto-band { filter: brightness(.9); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
