@@ -331,6 +331,9 @@ p { margin: 0 0 1em; }
   box-shadow: var(--schatten); overflow: hidden; height: var(--h, 480px); /* Google-Kalender ist immer hell */
 }
 .kalender iframe { width: 100%; height: 100%; border: 0; display: block; }
+.kalender-ansicht { margin: 0 0 .8rem; }
+.kalender-ansicht .btn { padding: .45rem .9rem; font-size: .95rem; }
+.kalender-ansicht .btn[aria-pressed="true"] { background: var(--blau); border-color: var(--blau); color: #fff; }
 .kalender-links { font-size: .95rem; margin: .7rem 0 0; }
 @media (max-width: 799px) { .kalender { height: min(var(--h, 480px), 480px); } }
 
