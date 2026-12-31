@@ -19,7 +19,7 @@
     });
   }
 
-  /* ---- Aufklappmenü «Über uns»: Maus, Klick, Tastatur ---- */
+  /* ---- Aufklappmenüs «Termine» und «Über uns»: Maus, Klick, Tastatur ---- */
   var breit = window.matchMedia("(min-width: 1241px)");
   document.querySelectorAll(".nav-gruppe").forEach(function (gruppe) {
     var knopf = gruppe.querySelector(".nav-auf");
