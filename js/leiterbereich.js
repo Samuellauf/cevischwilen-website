@@ -99,11 +99,76 @@
 
   /* ---------- Ansichten ---------- */
 
-  function ansicht(name) {
+  function ansicht(name, angemeldet) {
     zeige("lb-setup", name === "setup");
     zeige("lb-login", name === "login");
     zeige("lb-pw-card", name === "passwort");
     zeige("lb-app", name === "app");
+    imLeiterbereich = name === "app" || !!angemeldet;
+    kopfZeigen();
+  }
+
+  /* ---------- Titelfoto ----------
+     Vor dem Anmelden das Feuer. Angemeldet das eigene Foto aus dem privaten Speicher
+     (supabase/titelfoto.sql), solange keines hochgeladen ist die Zelte. Auf dem Foto sind Kinder:
+     es darf nie in dieses öffentliche Repository. */
+  var TITEL_EIMER = "intern", TITEL_DATEI = "titelfoto.jpg";
+  var titelbild = "";                              // data:-Adresse, sobald geladen
+  var imLeiterbereich = false;
+
+  function kopfZeigen() {
+    var kopf = $("lb-kopf"), bild = $("lb-kopf-bild");
+    var eigenes = imLeiterbereich && !!titelbild;
+    kopf.classList.toggle("foto", !eigenes);
+    kopf.classList.toggle("mit-bild", eigenes);
+    kopf.classList.toggle("kopf-leiter-feuer", !imLeiterbereich);
+    kopf.classList.toggle("kopf-leiter-zelte", imLeiterbereich && !titelbild);
+    if (eigenes) bild.src = titelbild; else bild.removeAttribute("src");
+    bild.hidden = !eigenes;
+  }
+
+  function alsDataUrl(blob) {
+    return new Promise(function (ok, nein) {
+      var leser = new FileReader();
+      leser.onload = function () { ok(leser.result); };
+      leser.onerror = nein;
+      leser.readAsDataURL(blob);
+    });
+  }
+
+  async function titelbildLaden() {
+    var r = await sb.storage.from(TITEL_EIMER).download(TITEL_DATEI);
+    if (!r.data || !profil) return;                // noch keines hochgeladen
+    titelbild = await alsDataUrl(r.data);
+    kopfZeigen();
+  }
+
+  async function titelbildHochladen(ereignis) {
+    ereignis.preventDefault();
+    var datei = $("lb-titel-datei").files[0];
+    if (!datei) return;
+    var knopf = ereignis.target.querySelector("button[type=submit]");
+    var status = $("lb-titel-status");
+    beschaeftigt(knopf, true);
+    status.textContent = "Wird hochgeladen …";
+    try {
+      var bild = await createImageBitmap(datei, { imageOrientation: "from-image" });
+      var f = Math.min(1, 2000 / Math.max(bild.width, bild.height));
+      var flaeche = document.createElement("canvas");
+      flaeche.width = Math.round(bild.width * f);
+      flaeche.height = Math.round(bild.height * f);
+      flaeche.getContext("2d").drawImage(bild, 0, 0, flaeche.width, flaeche.height);
+      var klein = await new Promise(function (ok) { flaeche.toBlob(ok, "image/jpeg", 0.82); });
+      var r = await sb.storage.from(TITEL_EIMER).upload(TITEL_DATEI, klein, { upsert: true, contentType: "image/jpeg", cacheControl: "60" });
+      if (r.error) throw r.error;
+      titelbild = await alsDataUrl(klein);
+      kopfZeigen();
+      ereignis.target.reset();
+      status.textContent = "Gespeichert. Das Foto ist jetzt oben zu sehen.";
+    } catch (fehler) {
+      status.textContent = "Das Foto konnte nicht gespeichert werden. Versuche es mit einer JPG-Datei nochmals.";
+    }
+    beschaeftigt(knopf, false);
   }
 
   function passwortAnsicht(erstes) {
@@ -113,7 +178,7 @@
       : "Das neue Passwort gilt ab sofort.";
     zeige("lb-pw-abbrechen", !erstes);
     $("lb-pw-form").reset();
-    ansicht("passwort");
+    ansicht("passwort", !erstes);
     $("lb-pw-neu").focus();
   }
 
@@ -128,7 +193,7 @@
     });
 
     sb.auth.onAuthStateChange(function (event) {
-      if (event === "SIGNED_OUT") setTimeout(function () { profil = null; window.Kurse.leeren(); ansicht("login"); }, 0);
+      if (event === "SIGNED_OUT") setTimeout(function () { profil = null; titelbild = ""; window.Kurse.leeren(); ansicht("login"); }, 0);
     });
 
     sb.auth.getSession().then(function (r) {
@@ -140,6 +205,7 @@
     $("lb-pw-abbrechen").addEventListener("click", function () { ansicht("app"); });
     $("lb-pw-aendern").addEventListener("click", function () { passwortAnsicht(false); });
     $("lb-logout").addEventListener("click", ausloggen);
+    $("lb-titel-form").addEventListener("submit", titelbildHochladen);
     $("lb-tab-meine-btn").addEventListener("click", function () { meldung(""); tab("meine"); });
     $("lb-tab-anwesenheit-btn").addEventListener("click", function () { meldung(""); tab("anwesenheit"); });
     $("lb-tab-einladen-btn").addEventListener("click", function () { meldung(""); tab("einladen"); });
@@ -314,7 +380,9 @@
     zeige("lb-tab-uebersicht-btn", istFuehrung);
     zeige("lb-tab-liste-btn", istFuehrung);
     zeige("lb-tab-auswertung-btn", istAL);
+    zeige("lb-titel-card", istAL);
     ansicht("app");
+    if (!titelbild) titelbildLaden();
     tab(zielTab || "meine");
   }
 

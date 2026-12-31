@@ -268,6 +268,15 @@ p { margin: 0 0 1em; }
 }
 .page-head.foto::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14, 15, 50, 0) 35%, rgba(14, 15, 50, .82)); }
 .page-head.foto h1, .page-head.foto p { text-shadow: 0 2px 12px rgba(0, 0, 0, .55); opacity: 1; }
+/* Leiterbereich: beim Anmelden das Feuer, angemeldet die Zelte. Niedriger als sonst,
+   damit Anmeldefelder und Reiter schnell sichtbar sind. */
+.foto.kopf-leiter-feuer { background-image: url("../bilder/kopf-leiter-feuer.jpg"); background-position: center 58%; min-height: clamp(190px, 15vw, 220px); padding-top: 2rem; }
+.foto.kopf-leiter-zelte { background-image: url("../bilder/kopf-leiter-zelte.jpg"); background-position: center 48%; min-height: clamp(190px, 15vw, 220px); padding-top: 2rem; }
+/* Leiterbereich, angemeldet: eigenes Titelfoto ganz zeigen (niemand wird abgeschnitten) */
+.page-head.mit-bild { padding: 1.5rem 0; }
+.page-head.mit-bild .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 2rem; align-items: center; }
+.page-head.mit-bild img { width: 100%; border-radius: 10px; }
+@media (max-width: 760px) { .page-head.mit-bild .container { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 /* Startseite: Kochtöpfe über dem Feuer */
 .foto.kopf-feuer { background-image: url("../bilder/kopf-feuer.jpg"); background-position: center 28%; min-height: clamp(360px, 36vw, 460px); }
 /* Handy: Töpfe oben ganz sichtbar, das Bild läuft unter dem Titel ins Blau aus */
@@ -502,18 +511,29 @@ textarea { min-height: 9rem; resize: vertical; }
 .lb-meldung.lb-fehler { border-left-color: var(--rot); background: var(--fehler-bg); color: var(--fehler-text); }
 .lb-meldung.lb-ok { border-left-color: var(--ok-rand); background: var(--ok-bg); color: var(--ok-text); }
 .lb-leiste {
-  display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between;
-  padding-bottom: 1.2rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--linie);
+  display: flex; flex-wrap: wrap; gap: .6rem 2rem; align-items: center; justify-content: space-between;
+  margin-bottom: 1.1rem;
 }
+.lb-leiste .btn-row { gap: 1.3rem; }
+.lb-leiste .btn { flex: 0 0 auto; border: 0; border-radius: 4px; background: none; padding: .3rem 0; font-weight: 500; color: var(--blau-text); text-decoration: underline; }
+.lb-leiste .btn:hover { background: none; color: var(--blau-text); text-decoration-thickness: 2px; }
 .lb-hallo { font-size: 1.4rem; font-weight: 700; color: var(--blau-text); margin: 0; }
 .btn-klein { padding: .5rem 1.05rem; font-size: .95rem; }
-.lb-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.8rem; }
+/* Reiter: ruhige Textzeile, offener Reiter mit rotem Strich wie in der Kopfzeile */
+.lb-tabs { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-bottom: 1.8rem; border-bottom: 1px solid var(--linie); }
 .lb-tabbtn {
-  font: inherit; font-weight: 600; cursor: pointer; padding: .6rem 1.2rem; border-radius: 999px;
-  border: 2px solid var(--blau-text); background: var(--knopf-bg); color: var(--blau-text);
+  font: inherit; font-size: .98rem; font-weight: 500; cursor: pointer; background: none; color: inherit;
+  border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: .65rem 0;
 }
-.lb-tabbtn[aria-pressed="true"] { background: var(--blau); border-color: var(--blau); color: #fff; }
-@media (max-width: 560px) { .lb-tabbtn { padding: .5rem .95rem; font-size: .95rem; } .lb-tabs { gap: .45rem; } }
+.lb-tabbtn:hover { color: var(--blau-text); border-bottom-color: var(--linie); }
+.lb-tabbtn[aria-pressed="true"] { color: var(--blau-text); font-weight: 700; border-bottom-color: var(--rot); }
+/* Handy: zwei Spalten mit feinen Linien, offener Reiter hellblau mit rotem Balken */
+@media (max-width: 640px) {
+  .lb-tabs { display: grid; grid-template-columns: 1fr 1fr; column-gap: .5rem; border-bottom: 0; border-top: 1px solid var(--linie); }
+  .lb-tabbtn { margin: 0; font-size: .92rem; padding: .65rem .6rem; text-align: left; border-bottom: 1px solid var(--linie); }
+  .lb-tabbtn:hover { border-bottom-color: var(--linie); }
+  .lb-tabbtn[aria-pressed="true"] { border-bottom-color: var(--linie); background: rgba(92, 96, 205, .16); box-shadow: inset 4px 0 0 var(--rot); }
+}
 .lb-liste { display: grid; gap: 1rem; margin-top: 1.2rem; }
 .lb-prog { display: grid; gap: .8rem; justify-items: start; }
 /* Kartenkopf: Titel links, Status und Knopf (Abmelden usw.) immer am gleichen Ort rechts oben */
