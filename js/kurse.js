@@ -10,6 +10,8 @@
     js_leiter: "J+S-Leiterkurs LS/T", js_lager: "J+S-Lagerleiterkurs LS/T"
   };
 
+  var ANMELDEFORMULAR = "/participations/contact_data?event_role%5Btype%5D=Event%3A%3ACourse%3A%3ARole%3A%3AParticipant";
+
   /* J+S-Anerkennung: abgelaufen, läuft in diesem oder nächstem Jahr ab, oder gültig */
   function jsStatus(bis, heute) {
     if (!bis) return "unbekannt";
@@ -38,6 +40,8 @@
       for (var feld in a) kopie[feld] = a[feld];
       kopie.zuJung = !!(person.geburtsdatum && a.alter && +a.beginn.slice(0, 4) - +person.geburtsdatum.slice(0, 4) < a.alter);
       kopie.anmeldungZu = !!(a.schluss && heute > a.schluss);
+      // Mit offener Anmeldung direkt ins Formular der cevi.db, sonst auf die Kursseite
+      kopie.ziel = a.schluss && !kopie.anmeldungZu ? a.url + ANMELDEFORMULAR : a.url;
       return kopie;
     });
     var nur = function (s) { return sichtbar.filter(function (a) { return a.stufe === s; }); };
@@ -84,8 +88,8 @@
     box.appendChild(kopf);
 
     if (!a.anmeldungZu) {
-      var link = el("a", "btn btn-primary btn-klein", a.schluss ? "In der cevi.db anmelden" : "In der cevi.db ansehen");
-      link.href = a.url; link.target = "_blank"; link.rel = "noopener";
+      var link = el("a", "btn btn-primary btn-klein", a.schluss ? "Jetzt anmelden" : "In der cevi.db ansehen");
+      link.href = a.ziel; link.target = "_blank"; link.rel = "noopener";
       seite.appendChild(link);
     }
     if (a.schluss) {
