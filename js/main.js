@@ -78,8 +78,10 @@
     ["2027-08-28", "13:45", "17:00", "Alliprogramm"],
     ["2027-09-11", "13:45", "17:00", "CEVI-Tag mit Fröschli"],
     ["2027-09-25", "13:45", "17:00", "Alliprogramm"],
+    ["2027-10-23", "13:45", "17:00", "nur Fröschli (Jungschar: Herbstwochenende 22.–24. Oktober)"],
     ["2027-11-06", "13:45", "17:00", "Gruppenprogramm"],
-    ["2027-11-20", "13:45", "17:00", "Alliprogramm"]
+    ["2027-11-20", "13:45", "17:00", "Alliprogramm"],
+    ["2027-12-04", "16:00", "19:00", "Waldweihnacht"]
   ];
   var TAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
   var MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
