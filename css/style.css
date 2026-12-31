@@ -614,3 +614,34 @@ textarea { min-height: 9rem; resize: vertical; }
 .termin-popup .tp-zeit { margin: .3rem 0 0; color: var(--text-leise); }
 .termin-popup .tp-hinweis { margin: 1rem 0 0; padding-left: .8rem; border-left: 3px solid var(--rot-text); font-weight: 600; }
 .termin-popup .btn-row { margin-top: 1.3rem; }
+
+/* ---------- Leitbild (Über uns): die drei Sätze sind die Hauptsache ---------- */
+@font-face { font-family: "Bricolage"; font-weight: 800; font-display: swap; src: url("../fonts/bricolage-800.woff2") format("woff2"); }
+.leitbild { background: #323394; color: #fff; padding: clamp(3rem, 8vw, 6.5rem) 0; }
+.leitbild .container { container-type: inline-size; }
+.leitsatz {
+  display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; align-items: center;
+  column-gap: .32em; row-gap: .3em; margin: 0; color: #fff;
+  font-family: "Bricolage", var(--schrift); font-weight: 800; font-size: clamp(1.6rem, 5.1cqi, 3.4rem); line-height: 1.05;
+}
+.leitsatz .zeile { display: contents; }
+/* Wegweiser-Brett wie im Lager: rote Tafel mit Spitze */
+.leitsatz .wem {
+  justify-self: stretch; background: var(--rot); padding: .08em .75em .18em .3em; font-size: 1.25em;
+  clip-path: polygon(0 0, calc(100% - .42em) 0, 100% 50%, calc(100% - .42em) 100%, 0 100%);
+}
+.leitbild-quelle { margin: 2.2rem 0 0; text-align: center; font-size: 1.05rem; color: #d9daf7; }
+@media (max-width: 699px) {
+  .leitsatz { grid-template-columns: minmax(0, 1fr); row-gap: .12em; font-size: clamp(1.7rem, 9cqi, 2.6rem); }
+  .leitsatz .wem { font-size: 1.6em; }
+  .leitsatz .zeile > span:last-child { margin-bottom: .9em; }
+  .leitsatz .zeile:last-child > span:last-child { margin-bottom: 0; }
+  .leitbild-quelle { text-align: left; }
+}
+
+/* Die fünf Werte: ruhige Liste, damit das Leitbild im Vordergrund bleibt */
+.werte { margin: 2rem 0 1.5rem; display: grid; gap: 1.5rem; }
+.werte > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 2.5rem; row-gap: .35rem; align-items: baseline; }
+.werte dt { font-weight: 700; font-size: 1.15rem; line-height: 1.3; color: var(--blau-text); text-wrap: balance; }
+.werte dd { margin: 0; max-width: 38rem; }
+@media (max-width: 699px) { .werte > div { grid-template-columns: minmax(0, 1fr); } }
