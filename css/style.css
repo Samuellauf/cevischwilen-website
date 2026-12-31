@@ -177,18 +177,31 @@ p { margin: 0 0 1em; }
 }
 .theme-toggle:hover { text-decoration-thickness: 2px; }
 
-.site-nav ul { list-style: none; display: flex; gap: .2rem; margin: 0; padding: 0; align-items: center; }
-.site-nav a {
-  white-space: nowrap;
-  display: block; padding: .55rem .65rem; border-radius: 999px;
-  text-decoration: none; color: var(--text); font-weight: 500; font-size: 1rem;
+/* Hauptmenü: jeder Reiter ist ein weicher Knopf, «Termine» und «Über uns» klappen auf. Logo und Name führen auch zur Startseite. */
+.site-nav ul { list-style: none; margin: 0; padding: 0; }
+.site-nav > ul { display: flex; gap: .4rem; align-items: center; }
+.site-nav a, .nav-auf {
+  display: block; white-space: nowrap; cursor: pointer;
+  font: inherit; font-weight: 500; font-size: 1rem; line-height: 1.6; text-decoration: none;
+  color: var(--text); background: var(--flaeche); border: 1px solid var(--linie); border-radius: 999px; padding: .4rem .85rem;
 }
-.site-nav a:hover { background: var(--flaeche); color: var(--blau-text); }
-.site-nav a[aria-current="page"] { background: var(--blau); color: #fff; }
+.site-nav a:hover, .nav-auf:hover { color: var(--blau-text); border-color: var(--blau-text); }
+.site-nav a[aria-current="page"], .nav-auf.ist-hier {
+  background: var(--karte); background: color-mix(in srgb, var(--blau) 13%, var(--karte));
+  border-color: var(--blau-text); color: var(--blau-text); font-weight: 700;
+}
+.nav-gruppe { position: relative; }
+.nav-auf::after {
+  content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .55em; vertical-align: .18em;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.nav-gruppe.auf .nav-auf::after { vertical-align: 0; transform: rotate(225deg); }
+.site-nav .nav-unter { display: none; }
+.site-nav .nav-gruppe.auf > .nav-unter { display: grid; gap: .35rem; }
 /* «Neu dabei?»-Knopf: Pille mit Kalender-Symbol, zweizeilig, in Cevi-Blau (kein Anmelde-Rot) */
 .site-nav a.nav-cta {
   display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; align-items: center;
-  margin-left: .5rem; padding: .35rem 1.15rem .35rem .4rem; border-radius: 999px;
+  margin-left: .5rem; border: 0; padding: .35rem 1.15rem .35rem .4rem; border-radius: 999px;
   background: var(--blau); color: #fff; text-align: left; font-weight: 700; line-height: 1.15;
   box-shadow: 0 2px 8px rgba(50, 51, 148, .28);
   transition: background .15s, transform .15s, box-shadow .15s;
@@ -200,23 +213,27 @@ p { margin: 0 0 1em; }
 .site-nav a.nav-cta:hover { background: #262775; color: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(50, 51, 148, .35); }
 .site-nav a.nav-cta small { display: block; font-size: .78rem; font-weight: 500; opacity: .95; white-space: nowrap; }
 .header-inner { max-width: 1240px; }
-.site-nav a { padding-left: .5rem; padding-right: .5rem; }
 @media (min-width: 1241px) {
-  .site-nav ul { gap: 0; }
-  .site-nav a { padding-left: .4rem; padding-right: .4rem; font-size: .95rem; }
-  .site-nav a.nav-cta { margin-left: .3rem; padding-right: .9rem; }
+  .site-nav a, .nav-auf { font-size: .95rem; }
+  .site-nav .nav-unter {
+    position: absolute; left: 0; top: calc(100% + .55rem); min-width: 13rem; padding: .5rem;
+    background: var(--menue-bg); border: 1px solid var(--linie); border-radius: 18px; box-shadow: var(--schatten);
+  }
+  /* unsichtbare Brücke, damit das Menü beim Hinunterfahren mit der Maus offen bleibt */
+  .nav-gruppe.auf::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: .7rem; }
 }
 
 @media (max-width: 1240px) {
   .nav-toggle { display: block; }
   .site-nav {
-    display: none; position: absolute; left: 0; right: 0; top: 100%;
+    display: none; position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100vh - 76px); overflow-y: auto;
     background: var(--menue-bg); border-bottom: 1px solid var(--linie); box-shadow: var(--schatten);
   }
   .site-nav.open { display: block; }
-  .site-nav ul { flex-direction: column; align-items: stretch; padding: .6rem 1.25rem 1rem; gap: .15rem; }
-  .site-nav a { padding: .8rem 1rem; border-radius: 10px; font-size: 1.05rem; }
-  .site-nav a.nav-cta { grid-template-columns: auto auto; justify-content: center; margin: .5rem 0 0; padding: .55rem 1.2rem .55rem .55rem; }
+  .site-nav > ul { flex-direction: column; align-items: stretch; padding: .8rem 1.25rem 1rem; gap: .45rem; }
+  .site-nav a, .nav-auf { width: 100%; text-align: left; padding: .65rem 1rem; border-radius: 12px; font-size: 1.05rem; }
+  .site-nav .nav-unter { margin: .45rem 0 0 .9rem; padding-left: .7rem; border-left: 3px solid var(--blau-text); }
+  .site-nav a.nav-cta { grid-template-columns: auto auto; justify-content: center; margin: .35rem 0 0; padding: .55rem 1.2rem .55rem .55rem; border-radius: 999px; }
 }
 
 /* ---------- Titelbilder als Hintergrund ---------- */
