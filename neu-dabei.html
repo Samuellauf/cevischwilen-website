@@ -34,14 +34,15 @@
 <section class="section">
   <div class="container grid grid-2">
     <div class="card card-oben">
-      <h2>Infos aufs Handy</h2>
-      <p>Hinterlass deine Nummer oder E-Mail. Wir schicken dir das Jahresprogramm.</p>
+      <h2>Infos per E-Mail</h2>
+      <p>Hinterlass deine E-Mail-Adresse. Wir schicken dir sofort das Jahresprogramm.</p>
       <form id="infoformular" data-u="cevischwilen" data-d="gmail.com">
         <div><label for="info-name">Name</label><input id="info-name" name="name" autocomplete="name" required></div>
-        <div><label for="info-kontakt">Handynummer oder E-Mail</label><input id="info-kontakt" name="kontakt" autocomplete="off" inputmode="text" required></div>
+        <div><label for="info-kontakt">E-Mail-Adresse</label><input id="info-kontakt" name="kontakt" type="email" autocomplete="email" required></div>
+        <input name="website" tabindex="-1" autocomplete="off" hidden>
         <div><button class="btn btn-primary" type="submit">Infos schicken</button></div>
-        <p class="form-note">Beim Absenden öffnet sich dein E-Mail-Programm mit der fertigen Nachricht. Auf der Website wird nichts gespeichert (<a href="datenschutz.html">Datenschutz</a>).</p>
-        <p class="hinweis" id="info-ok" hidden>Danke! Falls sich kein E-Mail-Programm geöffnet hat, schreib uns direkt an <a class="mail" data-u="cevischwilen" data-d="gmail.com">cevischwilen(at)gmail.com</a>.</p>
+        <p class="form-note">Die E-Mail kommt automatisch. Mehr dazu im <a href="datenschutz.html">Datenschutz</a>.</p>
+        <p class="hinweis" id="info-ok" role="status" hidden></p>
       </form>
     </div>
     <div>
@@ -110,6 +111,7 @@
     </div>
   </div>
 </footer>
-<script src="js/main.js?v=9"></script>
+<script src="js/leiterbereich-config.js?v=2"></script>
+<script src="js/main.js?v=10"></script>
 </body>
 </html>
