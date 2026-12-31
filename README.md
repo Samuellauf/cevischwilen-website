@@ -42,7 +42,7 @@ Alle Bilder liegen im Ordner `bilder/`. Wer ein Bild austauschen will, ersetzt d
 | `cevi-schweiz.png` | Logo Cevi Schweiz in der Fusszeile |
 | `kopf-feuer.jpg` | Titelbild Startseite: Kochtöpfe über dem Feuer (2200 px breit) |
 | `kopf-lagerturm.jpg` | Hintergrund «Das erlebt dein Kind» (Startseite) und Kopf «Leiterteam» |
-| `kopf-wanderung.jpg`, `kopf-kirche.jpg`, `kopf-haengebruecke.jpg`, `kopf-lagerplatz.jpg` | Kopf von «Programm», «Termine», «Über uns», «Kontakt» (2000 px breit) |
+| `kopf-wanderung.jpg`, `kopf-zelte.jpg`, `kopf-haengebruecke.jpg`, `kopf-lagerplatz.jpg` | Kopf von «Programm», «Termine», «Über uns», «Kontakt» (2000 px breit) |
 | `kopf-wegweiser.jpg` | Kopf «Neu dabei?» (900 px breit, hochkant) |
 | `leiter/<cevi-name>.jpg` | Porträts im Leiterteam (freiwillig, quadratisch, ca. 300 px, z. B. `fumbo.jpg`) |
 

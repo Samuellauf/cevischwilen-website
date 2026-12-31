@@ -223,17 +223,24 @@ p { margin: 0 0 1em; }
 .hero { color: #fff; background: #323394; border-bottom: 6px solid var(--rot); }
 /* Startseite: die Kochtöpfe über dem Feuer im Vordergrund, der Titel steht oben im unscharfen Hintergrund */
 .hero-bild {
-  height: clamp(440px, 50vw, 640px); padding-top: clamp(1rem, 2.5vw, 2rem);
-  background:
-    linear-gradient(rgba(14, 15, 50, .72), rgba(14, 15, 50, .35) 16%, rgba(14, 15, 50, 0) 30%),
-    url("../bilder/kopf-feuer.jpg") center 70% / cover no-repeat,
-    #1d1e40;
+  height: clamp(230px, min(32vw, 48vh), 420px);
+  background: url("../bilder/kopf-feuer.jpg") center 54% / cover no-repeat, #1d1e40;
 }
-.hero-bild h1 { margin: 0; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
+.hero h1 { margin: 0 0 .5em; }
+/* Auf breiten Bildschirmen: Text links, Bild rechts und läuft ins Blau aus. So bleibt es ruhig und ganz sichtbar. */
+@media (min-width: 1100px) {
+  .hero { display: grid; grid-template-columns: calc(max(0px, (100vw - var(--breite)) / 2) + 32rem) minmax(0, 1fr); align-items: stretch; }
+  .hero-bild { grid-column: 2; grid-row: 1; position: relative; height: auto; min-height: 26rem; }
+  .hero-bild::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #323394, rgba(50, 51, 148, 0) 16%); }
+  .hero .hero-text { grid-column: 1; grid-row: 1; align-self: center; padding-left: max(0px, calc((100vw - var(--breite)) / 2)); }
+  .hero-text .container { padding-right: 1rem; }
+  .hero-text h1 { font-size: 2.2rem; }
+}
 .hero-text { padding: clamp(1.6rem, 4vw, 2.6rem) 0; }
 .hero-text .btn-row { margin: 0; }
 .hero h1 { color: #fff; }
 .hero p { font-size: clamp(1.05rem, 2.5vw, 1.3rem); max-width: 40rem; margin-bottom: 1.6rem; }
+@media (min-width: 1100px) { .hero .hero-text p { font-size: 1.1rem; margin-bottom: 1.2rem; } }
 .page-head { border-bottom: 6px solid var(--rot); background: var(--blau); color: #fff; padding: clamp(2rem, 6vw, 3.5rem) 0; }
 .page-head h1 { color: #fff; margin-bottom: .3em; }
 .page-head p { margin: 0; max-width: 44rem; opacity: .92; font-size: 1.1rem; }
@@ -247,9 +254,14 @@ p { margin: 0 0 1em; }
 .page-head.foto::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14, 15, 50, 0) 35%, rgba(14, 15, 50, .82)); }
 .page-head.foto h1, .page-head.foto p { text-shadow: 0 2px 12px rgba(0, 0, 0, .55); opacity: 1; }
 .foto.kopf-wanderung { background-image: url("../bilder/kopf-wanderung.jpg"); background-position: center 42%; }
-.foto.kopf-kirche { background-image: url("../bilder/kopf-kirche.jpg"); background-position: center 12%; min-height: clamp(300px, 40vw, 540px); }
-/* Titel rechts, damit die Kirche links frei bleibt */
-@media (min-width: 700px) { .foto.kopf-kirche { text-align: right; } .foto.kopf-kirche p { margin-left: auto; } }
+.foto.kopf-zelte { background-image: url("../bilder/kopf-zelte.jpg"); background-position: center 50%; }
+/* Abdunklung erst unten, damit die Zelte hell bleiben */
+.foto.kopf-zelte::before { background: linear-gradient(rgba(14, 15, 50, 0) 58%, rgba(14, 15, 50, .85)); }
+/* Handy: Bild oben, Titel darunter, so bleiben alle Zelte frei */
+@media (max-width: 699px) {
+  .foto.kopf-zelte { background-size: 145% auto; background-position: 55% top; padding-top: calc(55.6vw + .75rem); }
+  .foto.kopf-zelte::before { background: none; }
+}
 .foto.kopf-haengebruecke { background-image: url("../bilder/kopf-haengebruecke.jpg"); background-position: center 55%; }
 .foto.kopf-lagerplatz { background-image: url("../bilder/kopf-lagerplatz.jpg"); background-position: center 62%; }
 .foto.kopf-lagerturm { background-image: url("../bilder/kopf-lagerturm.jpg"); background-position: center 38%; }
@@ -433,9 +445,9 @@ textarea { min-height: 9rem; resize: vertical; }
 }
 /* Fotos im Dunkeln etwas abdunkeln, damit sie nicht blenden */
 @media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="hell"]) .hero-bild, :root:not([data-theme="hell"]) .page-head.foto, :root:not([data-theme="hell"]) .foto-band { filter: brightness(.9); }
+  :root:not([data-theme="hell"]) .page-head.foto, :root:not([data-theme="hell"]) .foto-band { filter: brightness(.9); }
 }
-@media screen { :root[data-theme="dunkel"] .hero-bild, :root[data-theme="dunkel"] .page-head.foto, :root[data-theme="dunkel"] .foto-band { filter: brightness(.9); } }
+@media screen { :root[data-theme="dunkel"] .page-head.foto, :root[data-theme="dunkel"] .foto-band { filter: brightness(.9); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
