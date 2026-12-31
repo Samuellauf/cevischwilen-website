@@ -19,7 +19,6 @@
   --blau-text: #323394;       /* Blau für Schrift, Überschriften, Links auf der Seitenfläche */
   --rot-text: #a00f29;        /* Rot für Schrift und kleine Zeichen */
   --c27-text: #47564c;        /* conveniat27-Grün für Schrift */
-  --kopf-bg: rgba(255, 255, 255, .96);
   --feld-bg: #ffffff;
   --feld-rand: #a9a9a4;
   --menue-bg: #ffffff;
@@ -55,7 +54,6 @@
     --rot-text: #ff8da0;
     --c27-text: #b5c9bb;
     --rot-dunkel: #e0294a;      /* Maus darüber auf roten Flächen */
-    --kopf-bg: rgba(18, 18, 24, .96);
     --feld-bg: #181822;
     --feld-rand: #6c6c7c;
     --menue-bg: #181822;
@@ -81,7 +79,6 @@
     --rot-text: #ff8da0;
     --c27-text: #b5c9bb;
     --rot-dunkel: #e0294a;      /* Maus darüber auf roten Flächen */
-    --kopf-bg: rgba(18, 18, 24, .96);
     --feld-bg: #181822;
     --feld-rand: #6c6c7c;
     --menue-bg: #181822;
@@ -97,8 +94,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-/* scroll-padding: die klebende Kopfzeile (ca. 69 px) soll Sprungziele wie #gruppen oder #termine nicht verdecken */
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+/* scroll-padding: die klebende Kopfzeile (ca. 82 px) soll Sprungziele wie #gruppen oder #termine nicht verdecken */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
 body {
   margin: 0;
   font-family: var(--schrift);
@@ -137,31 +134,33 @@ p { margin: 0 0 1em; }
 }
 .skip-link:focus { left: .5rem; top: .5rem; }
 
-/* ---------- Kopfzeile ---------- */
+/* ---------- Kopfzeile ----------
+   Blau mit weisser Schrift, darunter ein schmaler Rand in Seitenfarbe. Die offene Seite
+   bekommt in diesem Rand einen roten Strich. Blau und Rot bleiben auch im Dunkeln gleich. */
 .site-header {
-  position: sticky; top: 0; z-index: 50;
-  background: var(--kopf-bg);
-  backdrop-filter: blur(6px);
-  border-bottom: 1px solid var(--linie);
+  position: sticky; top: 0; z-index: 50; color: #fff;
+  background: linear-gradient(var(--blau) calc(100% - 6px), var(--hintergrund) 0);
 }
+.site-header :focus-visible { outline-color: #fff; }
 .header-inner {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 1rem; min-height: 68px;
+  gap: 1rem; min-height: 82px;
 }
 .brand {
-  display: flex; align-items: center; gap: .7rem;
-  text-decoration: none; color: var(--blau-text); font-weight: 700;
+  display: flex; align-items: center; gap: .7rem; margin-bottom: 6px;
+  text-decoration: none; color: #fff; font-weight: 700;
   line-height: 1.15;
 }
+.brand:hover { color: #fff; }
 .brand img { width: 48px; height: 48px; border-radius: 50%; }
-.brand small { display: block; font-weight: 500; font-size: .8rem; color: var(--text-leise); }
+.brand small { display: block; font-weight: 500; font-size: .8rem; color: #dedef0; }
 
 .nav-toggle {
-  display: none; border: 1px solid var(--linie); background: var(--knopf-bg);
-  border-radius: 10px; width: 46px; height: 46px; cursor: pointer; padding: 0;
+  display: none; border: 1px solid rgba(255, 255, 255, .5); background: transparent;
+  border-radius: 10px; width: 46px; height: 46px; margin-bottom: 6px; cursor: pointer; padding: 0;
 }
 .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after {
-  content: ""; display: block; width: 22px; height: 2px; background: var(--blau-text);
+  content: ""; display: block; width: 22px; height: 2px; background: #fff;
   margin: 0 auto; position: relative; transition: transform .2s, opacity .2s;
 }
 .nav-toggle span::before { position: absolute; top: -7px; }
@@ -177,19 +176,15 @@ p { margin: 0 0 1em; }
 }
 .theme-toggle:hover { text-decoration-thickness: 2px; }
 
-/* Hauptmenü: jeder Reiter ist ein weicher Knopf, «Über uns» klappt auf. Logo und Name führen auch zur Startseite. */
+/* Hauptmenü: weisse Reiter auf Blau, «Über uns» klappt auf. Logo und Name führen auch zur Startseite. */
 .site-nav ul { list-style: none; margin: 0; padding: 0; }
-.site-nav > ul { display: flex; gap: .4rem; align-items: center; }
 .site-nav a, .nav-auf {
   display: block; white-space: nowrap; cursor: pointer;
-  font: inherit; font-weight: 500; font-size: 1rem; line-height: 1.6; text-decoration: none;
-  color: var(--text); background: var(--flaeche); border: 1px solid var(--linie); border-radius: 999px; padding: .4rem .85rem;
+  font: inherit; font-weight: 500; line-height: 1.6; text-decoration: none;
+  color: #fff; background: transparent; border: 0;
 }
-.site-nav a:hover, .nav-auf:hover { color: var(--blau-text); border-color: var(--blau-text); }
-.site-nav a[aria-current="page"], .nav-auf.ist-hier {
-  background: var(--karte); background: color-mix(in srgb, var(--blau) 13%, var(--karte));
-  border-color: var(--blau-text); color: var(--blau-text); font-weight: 700;
-}
+.site-nav a:hover, .nav-auf:hover { color: #fff; background-color: rgba(255, 255, 255, .12); }
+.site-nav a[aria-current="page"], .nav-auf.ist-hier { font-weight: 700; }
 .nav-gruppe { position: relative; }
 .nav-auf::after {
   content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .55em; vertical-align: .18em;
@@ -197,45 +192,68 @@ p { margin: 0 0 1em; }
 }
 .nav-gruppe.auf .nav-auf::after { vertical-align: 0; transform: rotate(225deg); }
 .site-nav .nav-unter { display: none; }
-.site-nav .nav-gruppe.auf > .nav-unter { display: grid; gap: .35rem; }
-/* «Neu dabei?»-Knopf: Pille mit Kalender-Symbol, zweizeilig, in Cevi-Blau (kein Anmelde-Rot) */
+.site-nav .nav-gruppe.auf > .nav-unter { display: grid; gap: .15rem; }
+/* «Neu dabei?»-Knopf: Cevi-Rot mit Kalender-Symbol, zweizeilig */
 .site-nav a.nav-cta {
   display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; align-items: center;
-  margin-left: .5rem; border: 0; padding: .35rem 1.15rem .35rem .4rem; border-radius: 999px;
-  background: var(--blau); color: #fff; text-align: left; font-weight: 700; line-height: 1.15;
-  box-shadow: 0 2px 8px rgba(50, 51, 148, .28);
-  transition: background .15s, transform .15s, box-shadow .15s;
+  border-radius: 8px; padding: .35rem .95rem .35rem .4rem;
+  background: var(--rot); color: #fff; text-align: left; font-weight: 700; line-height: 1.15;
+  transition: background .15s;
 }
 .site-nav a.nav-cta::before {
   content: ""; grid-row: 1 / span 2; width: 2.1rem; height: 2.1rem; border-radius: 50%;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23323394' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 58% no-repeat;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c41333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 58% no-repeat;
 }
-.site-nav a.nav-cta:hover { background: #262775; color: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(50, 51, 148, .35); }
-.site-nav a.nav-cta small { display: block; font-size: .78rem; font-weight: 500; opacity: .95; white-space: nowrap; }
+.site-nav a.nav-cta:hover { background: var(--rot-dunkel); color: #fff; }
+.site-nav a.nav-cta[aria-current="page"] { box-shadow: 0 0 0 2px #fff; }
+.site-nav a.nav-cta small { display: block; font-size: .78rem; font-weight: 500; white-space: nowrap; }
 .header-inner { max-width: 1340px; }
 @media (min-width: 1241px) {
-  /* Alle Reiter stehen nebeneinander: etwas schmaler, damit der Vereinsname Platz hat */
-  .site-nav > ul { gap: .3rem; }
-  .site-nav a, .nav-auf { font-size: .94rem; padding-left: .65rem; padding-right: .65rem; }
-  .site-nav .nav-unter {
-    position: absolute; left: 0; top: calc(100% + .55rem); min-width: 13rem; padding: .5rem;
-    background: var(--menue-bg); border: 1px solid var(--linie); border-radius: 18px; box-shadow: var(--schatten);
+  .site-nav { display: flex; align-self: stretch; }
+  .site-nav > ul { display: flex; align-items: stretch; gap: .25rem; }
+  .site-nav > ul > li { display: flex; }
+  .site-nav > ul > li > a:not(.nav-cta), .site-nav .nav-auf {
+    display: flex; align-items: center; font-size: .94rem; padding: 0 .65rem;
+    border-bottom: 6px solid transparent; background-clip: padding-box;
   }
+  .site-nav .nav-auf::after { margin-top: -.25em; }
+  .site-nav .nav-gruppe.auf .nav-auf::after { margin-top: .2em; }
+  .site-nav .nav-gruppe.auf > .nav-auf { background-color: rgba(255, 255, 255, .12); }
+  .site-nav > ul > li > a[aria-current="page"]:not(.nav-cta), .site-nav .nav-auf.ist-hier { border-bottom-color: var(--rot); }
+  .site-nav > ul > li:last-child { align-items: center; margin: 0 0 6px .4rem; }
+  .site-nav .nav-unter {
+    position: absolute; left: 0; top: calc(100% + .35rem); min-width: 13rem; padding: .4rem;
+    background: var(--menue-bg); border: 1px solid var(--linie); border-radius: 10px; box-shadow: var(--schatten);
+  }
+  .site-nav .nav-unter a { color: var(--text); font-size: .94rem; padding: .5rem .75rem; border-radius: 6px; }
+  .site-nav .nav-unter a:hover { color: var(--blau-text); background-color: var(--flaeche); }
+  .site-nav .nav-unter a[aria-current="page"] {
+    color: var(--blau-text); background: var(--flaeche); background: color-mix(in srgb, var(--blau) 13%, var(--karte));
+  }
+  .site-nav .nav-unter :focus-visible { outline-color: var(--rot-text); }
   /* unsichtbare Brücke, damit das Menü beim Hinunterfahren mit der Maus offen bleibt */
-  .nav-gruppe.auf::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: .7rem; }
+  .nav-gruppe.auf::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: .5rem; }
 }
 
 @media (max-width: 1240px) {
+  .header-inner { min-height: 74px; }
   .nav-toggle { display: block; }
   .site-nav {
-    display: none; position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100vh - 76px); overflow-y: auto;
-    background: var(--menue-bg); border-bottom: 1px solid var(--linie); box-shadow: var(--schatten);
+    display: none; position: absolute; left: 0; right: 0; top: calc(100% - 6px); max-height: calc(100vh - 76px); overflow-y: auto;
+    background: var(--blau); border-bottom: 6px solid var(--hintergrund); box-shadow: var(--schatten);
   }
   .site-nav.open { display: block; }
-  .site-nav > ul { flex-direction: column; align-items: stretch; padding: .8rem 1.25rem 1rem; gap: .45rem; }
-  .site-nav a, .nav-auf { width: 100%; text-align: left; padding: .65rem 1rem; border-radius: 12px; font-size: 1.05rem; }
-  .site-nav .nav-unter { margin: .45rem 0 0 .9rem; padding-left: .7rem; border-left: 3px solid var(--blau-text); }
-  .site-nav a.nav-cta { grid-template-columns: auto auto; justify-content: center; margin: .35rem 0 0; padding: .55rem 1.2rem .55rem .55rem; border-radius: 999px; }
+  .site-nav > ul { padding: .2rem 0 1rem; }
+  .site-nav > ul > li + li { border-top: 1px solid rgba(255, 255, 255, .18); }
+  .site-nav a, .nav-auf { width: 100%; text-align: left; padding: .7rem 1.25rem; font-size: 1.05rem; border-left: 6px solid transparent; }
+  .site-nav a[aria-current="page"]:not(.nav-cta), .nav-auf.ist-hier { border-left-color: var(--rot); background-color: rgba(255, 255, 255, .12); }
+  /* Unterpunkte: weisse Linie links, zwischen den Punkten kurz unterbrochen; die offene Seite hat dort den roten Strich */
+  .site-nav .nav-gruppe.auf > .nav-unter { gap: 0; margin: .25rem 0 .5rem 1.6rem; }
+  .site-nav .nav-unter a { position: relative; border-left: 0; padding-left: calc(1.25rem + 6px); }
+  .site-nav .nav-unter a::before { content: ""; position: absolute; left: 0; top: .4rem; bottom: .4rem; width: 2px; background: rgba(255, 255, 255, .55); }
+  .site-nav .nav-unter a[aria-current="page"]::before { width: 6px; background: var(--rot); }
+  .site-nav > ul > li:last-child { border-top: 0; padding: .8rem 1.25rem 0; }
+  .site-nav a.nav-cta { grid-template-columns: auto auto; justify-content: center; padding: .55rem 1.2rem .55rem .55rem; }
 }
 
 /* ---------- Titelbilder als Hintergrund ---------- */
