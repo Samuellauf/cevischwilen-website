@@ -19,6 +19,41 @@
     });
   }
 
+  /* ---- Aufklappmenü «Über uns»: Maus, Klick, Tastatur ---- */
+  var breit = window.matchMedia("(min-width: 1241px)");
+  document.querySelectorAll(".nav-gruppe").forEach(function (gruppe) {
+    var knopf = gruppe.querySelector(".nav-auf");
+    var perMaus = false;
+    function setzen(an) {
+      gruppe.classList.toggle("auf", an);
+      knopf.setAttribute("aria-expanded", an ? "true" : "false");
+    }
+    knopf.addEventListener("click", function (e) {
+      // Wer schon mit der Maus darauf ist, soll das Menü mit einem Klick nicht wieder zumachen
+      setzen(perMaus && e.detail > 0 ? true : !gruppe.classList.contains("auf"));
+    });
+    gruppe.addEventListener("pointerenter", function (e) {
+      if (e.pointerType === "mouse" && breit.matches) { perMaus = true; setzen(true); }
+    });
+    gruppe.addEventListener("pointerleave", function (e) {
+      if (e.pointerType === "mouse" && breit.matches) { perMaus = false; setzen(false); }
+    });
+    gruppe.addEventListener("focusout", function (e) {
+      if (breit.matches && e.relatedTarget && !gruppe.contains(e.relatedTarget)) setzen(false);
+    });
+    gruppe.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && gruppe.classList.contains("auf")) { e.stopPropagation(); setzen(false); knopf.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (breit.matches && !gruppe.contains(e.target)) setzen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && breit.matches) setzen(false);
+    });
+    // Auf dem Handy gleich offen zeigen, wenn man schon auf einer dieser Seiten ist
+    if (!breit.matches && knopf.classList.contains("ist-hier")) setzen(true);
+  });
+
   /* ---- E-Mail-Adressen (Spamschutz: erst im Browser zusammengesetzt) ---- */
   document.querySelectorAll("a.mail").forEach(function (a) {
     var adr = a.dataset.u + "@" + a.dataset.d;
