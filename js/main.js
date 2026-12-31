@@ -71,7 +71,7 @@
     ["2027-03-13", "13:45", "17:00", "Alliprogramm"],
     ["2027-04-17", "13:45", "17:00", "Gruppenprogramm"],
     ["2027-05-01", "13:45", "17:00", "Alliprogramm"],
-    ["2027-05-22", "13:45", "17:00", "Gruppenprogramm"],
+    ["2027-05-22", "13:45", "17:00", "nur Fröschli (Jungschar: Gruppenweekend 21.–23. Mai)"],
     ["2027-06-05", "13:45", "17:00", "Alliprogramm"],
     ["2027-06-19", "13:45", "17:00", "Gruppenprogramm"],
     ["2027-07-03", "13:45", "17:00", "Badiprogramm", "Freibad Weinfelden, vor der Badi"],
