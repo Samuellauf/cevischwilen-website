@@ -85,3 +85,19 @@ Wer auf `neu-dabei.html` Name und E-Mail-Adresse einträgt, bekommt automatisch 
 - Das PDF ist öffentlich und enthält deshalb bewusst keine privaten Nummern, keine IBAN und keine persönlichen Kontakte
 - **Bei neuen Terminen** anpassen: PDF in `downloads/`, `TERMINE` und `NACHMITTAGE` in `index.ts` (danach Funktion neu hochladen) und `NACHMITTAGE` in `js/main.js`
 - Der Link zum Elternformular steht bewusst nicht in der Mail.
+
+## Automatischer Abgleich mit der cevi.db (vorbereitet, nicht eingeschaltet)
+
+`functions/cevidb-abgleich` holt J+S-Anerkennungen und Kursteilnahmen der Leitenden und ergänzt `leiter_kurse`.
+Er ergänzt und verlängert nur; gelöscht oder verkürzt wird nie.
+
+Stand 31.12.2026: Mit dem persönlichen Login einer AL liefert die Schnittstelle die J+S-Anerkennungen aller Leitenden,
+die Kursteilnahmen der anderen aber nur teilweise. Ob ein Service-Token mehr sieht, ist offen. Bis das geklärt ist,
+bleibt das Formular «Kurs erfassen» im Leiterbereich.
+
+Einschalten, sobald ein Zugang vorliegt:
+1. `abgleich.sql` im SQL Editor ausführen und die cevi.db-Nummern der Konten eintragen.
+2. Unter Edge Functions → Secrets `CEVIDB_TOKEN` und `ABGLEICH_KEY` (eigenes langes Zufallswort) setzen.
+3. Funktion deployen. Zuerst ein Probelauf (POST mit Kopfzeile `x-abgleich-key`, ohne Inhalt), dann mit `{"schreiben": true}`.
+4. Erst wenn der Probelauf stimmt: wöchentlich automatisch aufrufen (Supabase Cron).
+
