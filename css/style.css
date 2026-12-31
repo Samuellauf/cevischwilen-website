@@ -179,6 +179,7 @@ p { margin: 0 0 1em; }
 
 .site-nav ul { list-style: none; display: flex; gap: .2rem; margin: 0; padding: 0; align-items: center; }
 .site-nav a {
+  white-space: nowrap;
   display: block; padding: .55rem .65rem; border-radius: 999px;
   text-decoration: none; color: var(--text); font-weight: 500; font-size: 1rem;
 }
@@ -200,6 +201,11 @@ p { margin: 0 0 1em; }
 .site-nav a.nav-cta small { display: block; font-size: .78rem; font-weight: 500; opacity: .95; white-space: nowrap; }
 .header-inner { max-width: 1240px; }
 .site-nav a { padding-left: .5rem; padding-right: .5rem; }
+@media (min-width: 1241px) {
+  .site-nav ul { gap: 0; }
+  .site-nav a { padding-left: .4rem; padding-right: .4rem; font-size: .95rem; }
+  .site-nav a.nav-cta { margin-left: .3rem; padding-right: .9rem; }
+}
 
 @media (max-width: 1240px) {
   .nav-toggle { display: block; }
