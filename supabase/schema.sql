@@ -211,6 +211,7 @@ alter table public.abmeldungen enable row level security;
 -- (Die Rolle «anon» = nicht eingeloggt hat gar nichts.)
 revoke all on public.profiles, public.programme, public.abmeldungen from anon, authenticated;
 grant select                          on public.profiles    to authenticated;
+grant select                          on public.profiles    to service_role;  -- Edge Function «einladung» prüft, wer sendet
 grant select, insert, update, delete  on public.programme   to authenticated;
 grant select, insert, delete          on public.abmeldungen to authenticated;
 grant update (grund)                  on public.abmeldungen to authenticated;  -- nur der Grund ist änderbar

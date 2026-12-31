@@ -8,3 +8,5 @@ create table if not exists public.info_anfragen (
 );
 -- RLS ohne Regeln: nur die Edge Function (Service-Schlüssel) kommt an die Tabelle.
 alter table public.info_anfragen enable row level security;
+-- Ohne dieses Recht kann die Funktion nicht zählen, und die Spam-Bremse greift nicht.
+grant select, insert, delete on public.info_anfragen to service_role;
