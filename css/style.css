@@ -254,13 +254,16 @@ p { margin: 0 0 1em; }
 .page-head.foto::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14, 15, 50, 0) 35%, rgba(14, 15, 50, .82)); }
 .page-head.foto h1, .page-head.foto p { text-shadow: 0 2px 12px rgba(0, 0, 0, .55); opacity: 1; }
 .foto.kopf-wanderung { background-image: url("../bilder/kopf-wanderung.jpg"); background-position: center 42%; }
-.foto.kopf-zelte { background-image: url("../bilder/kopf-zelte.jpg"); background-position: center 50%; }
+.foto.kopf-zelte { background-image: url("../bilder/kopf-zelte.jpg"); background-position: center 18%; }
 /* Abdunklung erst unten, damit die Zelte hell bleiben */
 .foto.kopf-zelte::before { background: linear-gradient(rgba(14, 15, 50, 0) 58%, rgba(14, 15, 50, .85)); }
-/* Handy: Bild oben, Titel darunter, so bleiben alle Zelte frei */
-@media (max-width: 699px) {
-  .foto.kopf-zelte { background-size: 145% auto; background-position: 55% top; padding-top: calc(55.6vw + .75rem); }
+/* Handy und Tablet: Bild oben, Titel darunter, so bleiben Sarasani und Zelte frei */
+@media (max-width: 999px) {
+  .foto.kopf-zelte { background-size: 100% auto; background-position: center top; padding-top: calc(35.2vw + .75rem); }
   .foto.kopf-zelte::before { background: none; }
+}
+@media (max-width: 699px) {
+  .foto.kopf-zelte { background-size: 125% auto; background-position: 8% top; padding-top: calc(43.9vw + .75rem); }
 }
 .foto.kopf-haengebruecke { background-image: url("../bilder/kopf-haengebruecke.jpg"); background-position: center 55%; }
 .foto.kopf-lagerplatz { background-image: url("../bilder/kopf-lagerplatz.jpg"); background-position: center 62%; }
