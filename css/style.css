@@ -222,18 +222,18 @@ p { margin: 0 0 1em; }
 /* ---------- Hero ---------- */
 .hero {
   color: #fff;
-  /* ruhiges Titelbild: weich gezeichneter Ausschnitt mit dem Feuer rechts; links fast einfarbig blau, damit der Text ruhig steht */
+  /* Titelbild: Lagerfeuer mit Kochtöpfen; links fast einfarbig blau, damit der Text ruhig steht */
   background:
-    linear-gradient(90deg, rgba(50, 51, 148, .92) 0%, rgba(50, 51, 148, .9) 62%, rgba(50, 51, 148, .5) 82%, rgba(50, 51, 148, .06) 100%),
-    url("../bilder/titelbild.jpg") 70% center / cover no-repeat,
+    linear-gradient(90deg, rgba(50, 51, 148, .92) 0%, rgba(50, 51, 148, .86) 54%, rgba(50, 51, 148, .34) 74%, rgba(50, 51, 148, 0) 90%),
+    url("../bilder/titelbild-feuer.jpg") 70% center / cover no-repeat,
     #323394;
   padding: clamp(3.5rem, 12vw, 7.5rem) 0;
 }
 /* mittlere Breiten: Text geht über fast die ganze Breite, darum gleichmässig abgedunkelt */
 @media (max-width: 1199px) {
   .hero { background:
-    linear-gradient(rgba(50, 51, 148, .76), rgba(50, 51, 148, .76)),
-    url("../bilder/titelbild.jpg") 68% center / cover no-repeat, #323394; }
+    linear-gradient(rgba(50, 51, 148, .76), rgba(50, 51, 148, .68) 70%, rgba(50, 51, 148, .34)),
+    url("../bilder/titelbild-feuer.jpg") 68% center / cover no-repeat, #323394; }
 }
 .hero h1 { color: #fff; margin-bottom: .4em; }
 .hero p { font-size: clamp(1.05rem, 2.5vw, 1.3rem); max-width: 40rem; margin-bottom: 1.6rem; }
@@ -322,13 +322,19 @@ p { margin: 0 0 1em; }
 .fotos { display: grid; gap: .8rem; grid-template-columns: repeat(4, 1fr); }
 .fotos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
 .card-foto { width: calc(100% + 2.8rem); max-width: none; margin: -1.4rem -1.4rem 1.2rem; aspect-ratio: 16 / 9; object-fit: cover; }
+/* Wegweiser auf «Neu dabei?»: ab 1000 px als schmale dritte Spalte */
+.wegweiser { width: 100%; max-width: 360px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); box-shadow: var(--schatten); align-self: start; justify-self: center; }
+@media (min-width: 1000px) {
+  .grid-neu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .75fr); }
+  .wegweiser { max-width: none; aspect-ratio: 2 / 3; }
+}
 .cevi-logo { display: inline-block; background: #fff; border-radius: 14px; padding: .8rem; margin-bottom: 1rem; line-height: 0; }
 .cevi-logo img { width: 88px; height: 88px; object-fit: contain; }
 @media (max-width: 799px) {
   .fotos { grid-template-columns: repeat(2, 1fr); }
   .hero { background:
-    linear-gradient(rgba(50, 51, 148, .72), rgba(50, 51, 148, .72)),
-    url("../bilder/titelbild.jpg") 66% center / cover no-repeat, #323394; }
+    linear-gradient(rgba(50, 51, 148, .76), rgba(50, 51, 148, .62) 68%, rgba(50, 51, 148, .2)),
+    url("../bilder/titelbild-feuer.jpg") 66% center / cover no-repeat, #323394; }
 }
 
 /* ---------- Kalender ---------- */
@@ -396,9 +402,9 @@ textarea { min-height: 9rem; resize: vertical; }
 }
 /* Fotos im Dunkeln etwas abdunkeln, damit sie nicht blenden */
 @media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme="hell"]) .fotos img, :root:not([data-theme="hell"]) .card-foto, :root:not([data-theme="hell"]) .hero { filter: brightness(.9); }
+  :root:not([data-theme="hell"]) .fotos img, :root:not([data-theme="hell"]) .card-foto, :root:not([data-theme="hell"]) .wegweiser, :root:not([data-theme="hell"]) .hero { filter: brightness(.9); }
 }
-@media screen { :root[data-theme="dunkel"] .fotos img, :root[data-theme="dunkel"] .card-foto, :root[data-theme="dunkel"] .hero { filter: brightness(.9); } }
+@media screen { :root[data-theme="dunkel"] .fotos img, :root[data-theme="dunkel"] .card-foto, :root[data-theme="dunkel"] .wegweiser, :root[data-theme="dunkel"] .hero { filter: brightness(.9); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
