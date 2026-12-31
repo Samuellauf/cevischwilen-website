@@ -66,6 +66,13 @@ function naechsterNachmittag(jetzt: string): string[] | null {
   return zeilen;
 }
 
+// Text selbst als Base64 kodieren: die Mailbibliothek zerstört sonst beim Zeilenumbruch einzelne Umlaute
+function textTeil(text: string) {
+  const bytes = new TextEncoder().encode(text.replace(/\r?\n/g, "\r\n"));
+  const b64 = btoa(String.fromCharCode(...bytes)).replace(/.{76}/g, "$&\r\n");
+  return [{ mimeType: 'text/plain; charset="utf-8"', content: b64, transferEncoding: "base64" }];
+}
+
 async function ladePdf(): Promise<Uint8Array | null> {
   try {
     const r = await fetch(PDF_URL, { signal: AbortSignal.timeout(8000) });
@@ -186,10 +193,10 @@ Deno.serve(async (req) => {
         "https://cevischwilen.ch",
       ].join("\n");
       await smtp.send({ from: `Cevi Schönholzerswilen-Wuppenau <${GMAIL_USER}>`, to: kontakt, replyTo: NOTIFY,
-        subject: "Willkommen beim Cevi Schönholzerswilen-Wuppenau", content: text,
+        subject: "Willkommen beim Cevi Schönholzerswilen-Wuppenau", mimeContent: textTeil(text),
         attachments: pdf ? [{ filename: PDF_NAME, contentType: "application/pdf", encoding: "binary", content: pdf }] : [] });
       await smtp.send({ from: GMAIL_USER, to: NOTIFY, subject: "Neue Familie: Infos automatisch verschickt",
-        content: `Über cevischwilen.ch hat sich jemand für Infos eingetragen.\n\nName: ${name}\nE-Mail: ${kontakt}\n\n${pdf ? "Das Jahresprogramm wurde automatisch als PDF an diese Adresse geschickt." : "Die Willkommensmail ging OHNE PDF raus. Bitte prüfen: " + PDF_URL}` });
+        mimeContent: textTeil(`Über cevischwilen.ch hat sich jemand für Infos eingetragen.\n\nName: ${name}\nE-Mail: ${kontakt}\n\n${pdf ? "Das Jahresprogramm wurde automatisch als PDF an diese Adresse geschickt." : "Die Willkommensmail ging OHNE PDF raus. Bitte prüfen: " + PDF_URL}`) });
     }
   } catch (e) {
     console.error("Versand fehlgeschlagen", e);
